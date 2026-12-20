@@ -1821,6 +1821,15 @@ function setDicePortrait(imageId, unit) {
   };
 }
 
+function setImagePortrait(imageId, icon) {
+  const image = $(imageId);
+  image.src = "icons/" + icon;
+  image.style.visibility = "visible";
+  image.onerror = () => {
+    image.style.visibility = "hidden";
+  };
+}
+
 function openDiceDialog(attacker, target, skipDefense, attackBonus) {
   diceRollState = {
     attackerId: attacker.id,
@@ -2080,8 +2089,8 @@ function renderOpeningDiceDialog() {
   $("attackDiceUnit").textContent = L.teams.horde;
   $("defenseDicePlayer").textContent = L.ui.openingAlliance;
   $("defenseDiceUnit").textContent = L.teams.alliance;
-  setDicePortrait("attackDiceIcon", hordeUnit);
-  setDicePortrait("defenseDiceIcon", allianceUnit);
+  setImagePortrait("attackDiceIcon", "horde.png");
+  setImagePortrait("defenseDiceIcon", "alliance.png");
 
   $("attackEffectsTitle").textContent = "";
   $("defenseEffectsTitle").textContent = "";
