@@ -1,0 +1,3172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title></title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171c20;
+  --panel: #252e35;
+  --line: #52606b;
+  --gold: #d8b66d;
+  --blue: #79a9d8;
+  --red: #df8b80;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #edf1f4;
+  font: 15px Arial, sans-serif;
+}
+header {
+  padding: 18px 22px;
+  background: #101519;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0;
+  color: var(--gold);
+  font: bold 26px Georgia;
+}
+header p {
+  margin: 5px 0 0;
+  color: #aeb9c1;
+}
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 14px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.turn {
+  font-weight: bold;
+  font-size: 19px;
+  color: var(--gold);
+}
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.team {
+  background: #171e23;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+}
+.team h2 {
+  margin: 0 0 8px;
+  font: bold 18px Georgia;
+}
+.horde h2 {
+  color: var(--red);
+}
+.alliance h2 {
+  color: var(--blue);
+}
+.units {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.unit {
+  background: #2b363e;
+  border: 1px solid #53616b;
+  border-radius: 5px;
+  padding: 8px;
+  cursor: pointer;
+  min-height: 110px;
+}
+.unit.selected {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.unit.active {
+  box-shadow: inset 0 0 0 2px #6ca878;
+}
+.unit.selected.active {
+  box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 4px #6ca878;
+}
+.unit.dead {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.unit.unavailable {
+  opacity: 0.52;
+  filter: saturate(0.35);
+  cursor: not-allowed;
+}
+.unit img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  float: left;
+  margin: 0 8px 5px 0;
+  image-rendering: pixelated;
+}
+.unit b {
+  display: block;
+  font-size: 14px;
+}
+.small {
+  font-size: 11px;
+  color: #b5c0c8;
+}
+.bar {
+  height: 6px;
+  background: #111;
+  margin: 7px 0 3px;
+  border-radius: 4px;
+  overflow: hidden;
+  clear: both;
+}
+.bar span {
+  display: block;
+  height: 100%;
+}
+.bar span.unit-hp-high {
+  background: #76b66e;
+}
+.bar span.unit-hp-normal {
+  background: #d8b35e;
+}
+.bar span.unit-hp-low {
+  background: #c8635a;
+}
+.tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 10px;
+  color: #e5ca8d;
+  min-height: 14px;
+  margin-top: 5px;
+}
+.status-effect {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.25;
+}
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex: 0 0 16px;
+  font-size: 13px;
+  height: 16px;
+  object-fit: contain;
+}
+.section {
+  font: bold 16px Georgia;
+  color: var(--gold);
+  margin: 2px 0 8px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+button {
+  background: #3c4a54;
+  border: 1px solid #667783;
+  color: #f2f4f6;
+  padding: 8px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  text-align: left;
+}
+button:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: #4b5c68;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.primary {
+  background: #705a30;
+  border-color: #b9954e;
+}
+.ability.chosen {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.ability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 6px 0;
+}
+.ability img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.ability small {
+  display: block;
+  color: #bbc4ca;
+  font-size: 11px;
+}
+.log {
+  height: 250px;
+  overflow: auto;
+  background: #11171b;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.log p {
+  margin: 0 0 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #293138;
+}
+.hint {
+  margin-top: 8px;
+  color: #d9c58f;
+  font-size: 13px;
+}
+.muted {
+  color: #adb8c0;
+  font-size: 12px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.dialog {
+  max-width: 480px;
+  background: #26313a;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 18px;
+}
+.dialog h2 {
+  color: var(--gold);
+  margin-top: 0;
+}
+.dialog button {
+  margin: 5px;
+}
+.table-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d9c58f;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.table-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+body.table-mode {
+  overflow: hidden;
+}
+body.table-mode header {
+  padding: 7px 14px;
+}
+body.table-mode header h1 {
+  font-size: 20px;
+}
+body.table-mode header p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  height: 14px;
+  object-fit: contain;
+}
+body.table-mode main {
+  width: calc(100% - 24px);
+  max-width: 1000px;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 8px 12px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+body.table-mode main > section {
+  display: contents;
+}
+body.table-mode main > section > .teams {
+  display: contents;
+}
+body.table-mode .top {
+  order: 0;
+  align-items: center;
+  margin: 0;
+  padding: 2px 4px;
+}
+body.table-mode .horde {
+  order: 1;
+  transform-origin: center center;
+  transition: transform 0.25s ease;
+}
+body.table-mode main > aside {
+  order: 2;
+  transform-origin: center center;
+  transition: transform 0.25s ease;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: center;
+}
+body.table-mode .alliance {
+  order: 3;
+  transform-origin: center center;
+  transition: transform 0.25s ease;
+}
+body.table-mode.horde-active .horde,
+body.table-mode.horde-active main > aside,
+body.table-mode.horde-active .alliance {
+  transform: rotate(180deg);
+}
+body.table-mode.alliance-active .horde,
+body.table-mode.alliance-active main > aside,
+body.table-mode.alliance-active .alliance {
+  transform: none;
+}
+body.table-mode main > section > p {
+  display: none;
+}
+body.table-mode .team {
+  padding: 8px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform-origin: center center;
+}
+body.table-mode .team h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 0 0 5px;
+}
+body.table-mode .units {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  align-content: stretch;
+}
+body.table-mode .unit {
+  min-height: 0;
+  height: 100%;
+  padding: 5px;
+  font-size: 12px;
+}
+body.table-mode .unit img {
+  width: 30px;
+  height: 30px;
+}
+body.table-mode .tags {
+  font-size: 9px;
+  gap: 2px;
+}
+body.table-mode .status-icon {
+  width: 14px;
+  flex-basis: 14px;
+  font-size: 11px;
+  height: 14px;
+  object-fit: contain;
+}
+body.table-mode main > aside > .section:first-child,
+body.table-mode main > aside > #selected {
+  grid-column: 1;
+}
+body.table-mode main > aside > .section[style*="margin-top:14px"],
+body.table-mode main > aside > .actions,
+body.table-mode main > aside > #abilities,
+body.table-mode main > aside > #hint {
+  grid-column: 1;
+}
+body.table-mode main > aside > .section[style*="margin-top:16px"],
+body.table-mode main > aside > #log {
+  display: none;
+}
+body.table-mode #logDialogButton {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+body.table-mode #logDialogButton {
+  margin-top: 2px;
+}
+body.table-mode main > aside > .actions[style*="margin-top:9px"] {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+}
+body.table-mode main > aside #abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+body.table-mode main > aside .ability {
+  margin: 2px 0;
+  padding: 5px;
+  min-width: 0;
+}
+body.table-mode main > aside .ability img {
+  width: 38px;
+  height: 38px;
+}
+body.table-mode main > aside .ability small {
+  font-size: 10px;
+}
+body.table-mode main > aside .hint {
+  font-size: 11px;
+  margin-top: 3px;
+}
+body.table-mode main > aside .section {
+  font-size: 14px;
+  margin: 0 0 3px;
+}
+body.table-mode.horde-active main > aside {
+  transform: rotate(180deg);
+}
+body.table-mode.alliance-active main > aside {
+  transform: none;
+}
+#logDialog {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #000c;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#logDialog.open {
+  display: flex;
+}
+#logDialog .log-dialog-card {
+  width: min(720px, 94vw);
+  max-height: 85dvh;
+  overflow: auto;
+  background: #26313a;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 14px;
+}
+#logDialog .log-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#logDialog .log-dialog-head h2 {
+  color: var(--gold);
+  font: bold 19px Georgia;
+  margin: 0;
+}
+#logDialog .log {
+  height: min(55dvh, 480px);
+}
+#logDialogButton {
+  display: none;
+}
+#diceDialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000e;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#diceDialog.open {
+  display: flex;
+}
+#diceDialog .dice-card {
+  width: min(760px, 96vw);
+  background: #26313a;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 26px);
+  box-shadow: 0 18px 60px #000b;
+}
+#diceDialog h2 {
+  color: var(--gold);
+  font: bold clamp(21px, 3vw, 28px) Georgia;
+  margin: 0 0 7px;
+  text-align: center;
+}
+#diceDialog .dice-intro {
+  text-align: center;
+  color: #c3ccd2;
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+#diceDialog .dice-grid, #openingDiceDialog .dice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#diceDialog .dice-player, #openingDiceDialog .dice-player {
+  background: #1b2329;
+  border: 1px solid #53616b;
+  border-radius: 9px;
+  padding: 14px;
+  text-align: center;
+  min-width: 0;
+}
+body.table-mode #diceDialog .dice-player.horde-facing {
+  transform: rotate(180deg);
+  transform-origin: center center;
+}
+#diceDialog .dice-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+#diceDialog .dice-avatar, #openingDiceDialog .dice-avatar {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+#diceDialog .dice-identity h3 {
+  margin: 0;
+  text-align: left;
+}
+#diceDialog .dice-mirror-result {
+  min-height: 20px;
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+#diceDialog .dice-effects, #openingDiceDialog .dice-effects {
+  margin: 10px 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #131a1f;
+  border: 1px solid #3c4850;
+  text-align: left;
+  min-height: 64px;
+}
+#diceDialog .dice-effects > b {
+  display: block;
+  color: #d9c58f;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+#diceDialog .dice-effects-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#diceDialog .effect-chip, #openingDiceDialog .effect-chip {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #394650;
+  color: #f0e2bd;
+  border: 1px solid #667783;
+}
+#diceDialog .effect-empty {
+  font-size: 11px;
+  color: #aab6bd;
+  font-style: italic;
+}
+#diceDialog .dice-player h3, #openingDiceDialog .dice-player h3 {
+  margin: 0 0 4px;
+  font: bold 16px Georgia;
+  color: #e8d5a5;
+}
+#diceDialog .dice-player .dice-unit, #openingDiceDialog .dice-player .dice-unit {
+  color: #bac4cc;
+  font-size: 12px;
+  min-height: 30px;
+}
+#diceDialog .die {
+  width: clamp(84px, 16vw, 118px);
+  height: clamp(84px, 16vw, 118px);
+  margin: 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 3px solid #c9b991;
+  background: linear-gradient(145deg, #fff9e9, #d4c7a8);
+  color: #20252a;
+  font: bold clamp(42px, 8vw, 58px) Georgia;
+  box-shadow: inset 0 2px 6px #fff, 0 7px 14px #0007;
+}
+#diceDialog .die.rolling {
+  animation: dice-tumble 0.13s linear infinite;
+}
+#diceDialog .die.skipped {
+  background: #333d45;
+  color: #9aa7b0;
+  border-color: #63717b;
+  font-size: 34px;
+}
+#diceDialog .dice-player button {
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+}
+#diceDialog .dice-player button.rolled {
+  border-color: #729c70;
+  background: #344c3a;
+}
+#diceDialog .dice-status {
+  min-height: 42px;
+  text-align: center;
+  color: #e0d0a6;
+  margin: 16px 0 8px;
+  line-height: 1.45;
+}
+#diceDialog .dice-result {
+  margin: 12px auto 4px;
+  padding: 15px 18px;
+  max-width: 620px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #3b3424, #262b2d);
+  color: #f3e8c9;
+  text-align: center;
+  font-size: clamp(16px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: inset 0 1px 5px #fff2, 0 5px 16px #0005;
+}
+#diceDialog .dice-result-mirror {
+  display: none;
+  margin: 8px auto 12px;
+}
+body.table-mode #diceDialog .dice-result-mirror {
+  display: block;
+  transform: rotate(180deg);
+}
+#diceDialog .dice-result .result-total {
+  display: block;
+  margin-top: 5px;
+  color: #ffe08a;
+  font-size: clamp(23px, 4vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #000;
+}
+#diceDialog .dice-result .result-note {
+  display: block;
+  margin-top: 5px;
+  color: #c8d0d5;
+  font-size: clamp(12px, 1.8vw, 14px);
+  font-weight: 500;
+}
+#diceDialog .dice-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  gap: 16px;
+}
+#diceDialog #diceResolveButton {
+  min-width: min(280px, 100%);
+  text-align: center;
+  padding: 12px 18px;
+  font-weight: bold;
+}
+#diceDialog #cancelDiceDialogButton {
+  min-width: min(280px, 100%);
+  text-align: center;
+  padding: 12px 18px;
+  font-weight: bold;
+}
+#diceDialog #diceResolveButton:disabled {
+  opacity: 0.42;
+}
+#openingDiceDialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000e;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#openingDiceDialog.open {
+  display: flex;
+}
+#openingDiceDialog .dice-card {
+  width: min(760px, 96vw);
+  background: #26313a;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 26px);
+  box-shadow: 0 18px 60px #000b;
+}
+#openingDiceDialog h2 {
+  color: var(--gold);
+  font: bold clamp(21px, 3vw, 28px) Georgia;
+  margin: 0 0 7px;
+  text-align: center;
+}
+#openingDiceDialog .dice-intro {
+  text-align: center;
+  color: #c3ccd2;
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+#openingDiceDialog .dice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#openingDiceDialog .dice-player {
+  background: #1b2329;
+  border: 1px solid #53616b;
+  border-radius: 9px;
+  padding: 14px;
+  text-align: center;
+  min-width: 0;
+}
+body.table-mode #openingDiceDialog .dice-player.horde-facing {
+  transform: rotate(180deg);
+  transform-origin: center center;
+}
+#openingDiceDialog .dice-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+#openingDiceDialog .dice-avatar {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+#openingDiceDialog .dice-identity h3 {
+  margin: 0;
+  text-align: left;
+}
+#openingDiceDialog .dice-mirror-result {
+  min-height: 20px;
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+#openingDiceDialog .dice-effects {
+  margin: 10px 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #131a1f;
+  border: 1px solid #3c4850;
+  text-align: left;
+  min-height: 64px;
+}
+#openingDiceDialog .dice-effects > b {
+  display: block;
+  color: #d9c58f;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+#openingDiceDialog .dice-effects-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#openingDiceDialog .effect-chip {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #394650;
+  color: #f0e2bd;
+  border: 1px solid #667783;
+}
+#openingDiceDialog .effect-empty {
+  font-size: 11px;
+  color: #aab6bd;
+  font-style: italic;
+}
+#openingDiceDialog .dice-player h3 {
+  margin: 0 0 4px;
+  font: bold 14px Georgia;
+  color: #e8d5a5;
+}
+#openingDiceDialog .dice-player .dice-unit {
+  color: #bac4cc;
+  font-size: 12px;
+  min-height: 30px;
+}
+#openingDiceDialog .die {
+  width: clamp(84px, 16vw, 118px);
+  height: clamp(84px, 16vw, 118px);
+  margin: 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 3px solid #c9b991;
+  background: linear-gradient(145deg, #fff9e9, #d4c7a8);
+  color: #20252a;
+  font: bold clamp(42px, 8vw, 58px) Georgia;
+  box-shadow: inset 0 2px 6px #fff, 0 7px 14px #0007;
+}
+#openingDiceDialog .die.rolling {
+  animation: dice-tumble 0.13s linear infinite;
+}
+#openingDiceDialog .die.skipped {
+  background: #333d45;
+  color: #9aa7b0;
+  border-color: #63717b;
+  font-size: 34px;
+}
+#openingDiceDialog .dice-player button {
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+}
+#openingDiceDialog .dice-player button.rolled {
+  border-color: #729c70;
+  background: #344c3a;
+}
+#openingDiceDialog .dice-status {
+  min-height: 42px;
+  text-align: center;
+  color: #e0d0a6;
+  margin: 16px 0 8px;
+  line-height: 1.45;
+}
+#openingDiceDialog .dice-result {
+  margin: 12px auto 4px;
+  padding: 15px 18px;
+  max-width: 620px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #3b3424, #262b2d);
+  color: #f3e8c9;
+  text-align: center;
+  font-size: clamp(16px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: inset 0 1px 5px #fff2, 0 5px 16px #0005;
+}
+#openingDiceDialog .dice-result-mirror {
+  display: none;
+  margin: 8px auto 12px;
+}
+body.table-mode #openingDiceDialog .dice-result-mirror {
+  display: block;
+  transform: rotate(180deg);
+}
+#openingDiceDialog .dice-result .result-total {
+  display: block;
+  margin-top: 5px;
+  color: #ffe08a;
+  font-size: clamp(23px, 4vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #000;
+}
+#openingDiceDialog .dice-result .result-note {
+  display: block;
+  margin-top: 5px;
+  color: #c8d0d5;
+  font-size: clamp(12px, 1.8vw, 14px);
+  font-weight: 500;
+}
+#openingDiceDialog .dice-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+#openingDiceDialog #openingDiceResolveButton {
+  min-width: min(280px, 100%);
+  text-align: center;
+  padding: 12px 18px;
+  font-weight: bold;
+}
+#openingDiceDialog #openingDiceResolveButton:disabled {
+  opacity: 0.42;
+}
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(-9deg) scale(0.96);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.05);
+  }
+  100% {
+    transform: rotate(-9deg) scale(0.96);
+  }
+}
+@media (max-width: 520px) {
+  #diceDialog .dice-grid, #openingDiceDialog .dice-grid {
+    gap: 8px;
+  }
+  #diceDialog .dice-player, #openingDiceDialog .dice-player {
+    padding: 9px 7px;
+  }
+  #diceDialog .dice-player h3, #openingDiceDialog .dice-player h3 {
+    font-size: 13px;
+  }
+  #diceDialog .dice-avatar, #openingDiceDialog .dice-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  #diceDialog .dice-effects, #openingDiceDialog .dice-effects {
+    padding: 6px;
+  }
+  #diceDialog .effect-chip, #openingDiceDialog .effect-chip {
+    font-size: 10px;
+  }
+  #diceDialog .dice-player .dice-unit, #openingDiceDialog .dice-player .dice-unit {
+    font-size: 11px;
+  }
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .teams {
+    grid-template-columns: 1fr;
+  }
+  .units {
+    grid-template-columns: 1fr 1fr;
+  }
+  body.table-mode .units {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  body.table-mode main {
+    padding: 10px;
+  }
+  body.table-mode .panel {
+    padding: 10px;
+  }
+  body.table-mode .unit {
+    min-height: 100px;
+  }
+}
+
+</style></head>
+<body>
+<!-- <header><h1>Warcraft II: Схватка</h1><p>Локальная битва на одном устройстве · Победа при 5 убийствах</p></header> -->
+<main>
+<section class="panel">
+ <div class="top"><div><div class="turn" id="turn"></div><div class="muted" id="round"></div></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><label class="table-toggle"><input type="checkbox" id="tableMode"><span id="tableModeLabel"></span></label><b><span id="hordeScoreLabel"></span> <span id="hs">0</span> – <span id="allianceScoreLabel"></span> <span id="as">0</span></b></div></div>
+ <div class="teams"><div class="team horde"><h2 id="hordeHeading"></h2><div class="units" id="horde"></div></div><div class="team alliance"><h2 id="allianceHeading"></h2><div class="units" id="alliance"></div></div></div>
+ <p class="muted" id="gameInstructions"></p>
+</section>
+<aside class="panel">
+ <div class="section" id="selectedUnitLabel"></div><div id="selected" class="muted"></div>
+ <div class="section" id="actionsLabel" style="margin-top:14px"></div><div class="actions"><button id="attack" class="primary"></button><button id="end"></button></div>
+ <div id="abilities"></div><div id="hint" class="hint"></div>
+ <div class="section" id="combatLogLabel" style="margin-top:16px"></div><div id="log" class="log"></div><button id="logDialogButton" type="button"></button>
+ <div class="actions" style="margin-top:9px"><button id="new"></button><button id="rules"></button></div>
+</aside></main>
+<div class="modal" id="modal"><div class="dialog"><h2 id="mt"></h2><div id="mb"></div><div id="mbuttons"></div></div></div>
+<div id="diceDialog" role="dialog" aria-modal="true" aria-labelledby="diceDialogTitle">
+  <div class="dice-card">
+    <div class="dice-dialog-head"><h2 id="diceDialogTitle"></h2></div>
+    <p id="diceIntro" class="dice-intro"></p>
+  <div id="diceResultMirror" class="dice-result dice-result-mirror" aria-live="polite"></div>
+    <div class="dice-grid">
+      <section id="attackDicePanel" class="dice-player" aria-label="">
+        <div class="dice-identity"><img id="attackDiceIcon" class="dice-avatar" alt=""><h3 id="attackDicePlayer"></h3></div>
+        <div id="attackDiceUnit" class="dice-unit"></div>
+        <div id="attackDie" class="die" aria-live="polite">?</div>
+        <div class="dice-mirror-result" id="attackMirrorResult"></div>
+        <div class="dice-effects"><b id="attackEffectsTitle"></b><div id="attackDiceEffects" class="dice-effects-content"></div></div><button id="attackRollButton" type="button"></button>
+      </section>
+      <section id="defenseDicePanel" class="dice-player" aria-label="">
+        <div class="dice-identity"><img id="defenseDiceIcon" class="dice-avatar" alt=""><h3 id="defenseDicePlayer"></h3></div>
+        <div id="defenseDiceUnit" class="dice-unit"></div>
+        <div id="defenseDie" class="die" aria-live="polite">?</div>
+        <div class="dice-mirror-result" id="defenseMirrorResult"></div>
+        <div class="dice-effects"><b id="defenseEffectsTitle"></b><div id="defenseDiceEffects" class="dice-effects-content"></div></div><button id="defenseRollButton" type="button"></button>
+      </section>
+    </div>
+    <div id="diceStatus" class="dice-status" aria-live="polite"></div>
+    <div id="diceResult" class="dice-result" aria-live="polite"></div>
+    <div class="dice-footer">
+      <button id="diceResolveButton" class="primary" type="button" disabled></button>
+	  <button id="cancelDiceDialogButton" class="primary" type="button" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+<div id="openingDiceDialog" role="dialog" aria-modal="true" aria-labelledby="openingDiceDialogTitle">
+  <div class="dice-card">
+    <div class="dice-dialog-head"><h2 id="openingDiceDialogTitle"></h2></div>
+    <p id="openingDiceIntro" class="dice-intro"></p>
+  
+    <div class="dice-grid">
+      <section id="openingAttackDicePanel" class="dice-player" aria-label="">
+        <div class="dice-identity"><img id="openingAttackDiceIcon" class="dice-avatar" alt=""><h3 id="openingAttackDicePlayer"></h3></div>
+        <div id="openingAttackDie" class="die" aria-live="polite">?</div>
+        <button id="openingAttackRollButton" type="button"></button>
+      </section>
+      <section id="openingDefenseDicePanel" class="dice-player" aria-label="">
+        <div class="dice-identity"><img id="openingDefenseDiceIcon" class="dice-avatar" alt=""><h3 id="openingDefenseDicePlayer"></h3></div>
+        <div id="openingDefenseDie" class="die" aria-live="polite">?</div>
+        <button id="openingDefenseRollButton" type="button"></button>
+      </section>
+    </div>
+    <div id="openingDiceStatus" class="dice-status" aria-live="polite"></div>
+    <div id="openingDiceResult" class="dice-result" aria-live="polite"></div>
+    <div class="dice-footer">
+      <button id="openingDiceResolveButton" class="primary" type="button" disabled></button>
+    </div>
+  </div>
+</div>
+<div id="logDialog" role="dialog" aria-modal="true" aria-labelledby="logDialogTitle">
+  <div class="log-dialog-card">
+    <div class="log-dialog-head"><h2 id="logDialogTitle"></h2><button id="closeLogDialog" type="button"></button></div>
+    <div id="logDialogContent" class="log"></div>
+  </div>
+</div>
+<script>
+// -----------------------------------------------------------------------------
+// Language dictionary. Keep all player-facing text here so the game can be
+// translated by replacing this object without changing combat logic.
+// -----------------------------------------------------------------------------
+const LANGUAGE = {
+  ru: {
+    documentTitle: "Warcraft II: Схватка",
+    teams: { horde: "Орда", alliance: "Альянс" },
+    units: {
+      grunt: "Бугай",
+      troll: "Тролль",
+      ogre: "Огр-маг",
+      dk: "Рыцарь смерти",
+      footman: "Пехотинец",
+      archer: "Эльф-лучник",
+      paladin: "Паладин",
+      mage: "Маг"
+    },
+    abilities: {
+      shieldWall: {
+        name: "Глухая оборона",
+        desc: "Поглощает до 2 урона; не суммируется и действует до начала следующей активации или полного поглощения."
+      },
+      shieldBash: {
+        name: "Удар щитом",
+        desc: "При следующей обычной атаке цель не бросает кубик защиты."
+      },
+      execute: {
+        name: "Казнь",
+        desc: "Уничтожает цель, у которой осталось не более 3 очков здоровья."
+      },
+      regeneration: {
+        name: "Регенерация",
+        desc: "Восстанавливает бойцу 2 очков здоровья."
+      },
+      mortalThrow: {
+        name: "Смертельный бросок",
+        desc: "Наносит 1 урон и блокирует следующее восстановление здоровья любого типа. Эффект не суммируется."
+      },
+      dodge: {
+        name: "Уклонение",
+        desc: "Позволяет избежать следующей атаки или вредного эффекта."
+      },
+      bloodlust: {
+        name: "Жажда крови",
+        desc: "Следующая обычная атака союзника наносит +1 урон."
+      },
+      runes: {
+        name: "Руны",
+        desc: "Следующий враг, ранивший выбранного союзника, получает 2 урона. Срабатывает один раз."
+      },
+      haste: {
+        name: "Ускорение",
+        desc: "Союзник совершает одну дополнительную обычную атаку во время своего следующего хода."
+      },
+      unholyArmor: {
+        name: "Нечестивая броня",
+        desc: "Поглощает 2 урона от атак и способностей до следующего хода бойца."
+      },
+      lifeDrain: {
+        name: "Вытягивание жизни",
+        desc: "Переносит до 2 очков здоровья от врага, не снижая его здоровье ниже 1."
+      },
+      darkPact: {
+        name: "Тёмный союз",
+        desc: "Переносит до 3 очков здоровья между союзниками; у донора должно остаться минимум 1 очков здоровья."
+      },
+      intercept: {
+        name: "Перехват",
+        desc: "Следующая обычная атака по союзнику перенаправляется на Пехотинца."
+      },
+      retaliation: {
+        name: "Возмездие",
+        desc: "Наносит 1 урон врагу, атаковавшему Пехотинца, до следующего хода Пехотинца."
+      },
+      aimedShot: {
+        name: "Прицельный выстрел",
+        desc: "Наносит врагу 2 урона."
+      },
+      silencingShot: {
+        name: "Глушащий выстрел",
+        desc: "Не позволяет цели использовать способности во время её следующего хода."
+      },
+      exorcism: {
+        name: "Экзорцизм",
+        desc: "Наносит врагу 2 урона."
+      },
+      heal: {
+        name: "Исцеление",
+        desc: "Восстанавливает союзнику до 2 очков здоровья."
+      },
+      holyShock: {
+        name: "Шок света",
+        desc: "Наносит врагу 1 урон и восстанавливает Паладину 1 очков здоровья."
+      },
+      invisibility: {
+        name: "Невидимость",
+        desc: "По Магу нельзя попасть обычной атакой до его следующего хода."
+      },
+      lightningStrike: {
+        name: "Удар молнии",
+        desc: "Наносит 2 урона одному врагу и 1 урон другому."
+      },
+      blizzard: {
+        name: "Метель",
+        desc: "Наносит по 1 урону цели и ещё максимум двум врагам (до 3 целей)."
+      }
+    },
+    ui: {
+      tabletMode: "Режим планшета",
+      hordeScore: "Орда",
+      allianceScore: "Альянс",
+      hordeHeading: "Орда",
+      allianceHeading: "Альянс",
+      instructions: "Команды ходят по очереди. Выберите активного бойца, затем выполните одну обычную атаку и примените одну способность в любом порядке. Поверженные бойцы возрождаются с полным здоровьем, когда наступает их следующий ход.",
+      selectedUnit: "Выбранный боец",
+      chooseUnit: "Выберите бойца.",
+      actions: "Действия",
+      normalAttack: "Обычная атака",
+      abilityEffect: "способности",
+	  cancelAttack: "Отменить атаку",
+      endTurn: "Завершить ход",
+      chooseAction: "Выберите действие.",
+      chooseUnitActivation: "Выберите бойца для этой активации. До первого действия можно сменить выбор.",
+      unitLockedHint: unitName => `${unitName} выбран до конца активации. Можно выполнить оставшееся действие или завершить ход.`,
+      unitUsedThisRound: "Уже действовал в этом раунде",
+      combatLog: "Журнал боя",
+      openLog: "Открыть журнал боя",
+      newGame: "Новая игра",
+      rules: "Правила",
+      logDialogTitle: "Журнал боя",
+      close: "Закрыть",
+      diceAttackTitle: "Бросок атаки и защиты",
+      diceIntro: "Каждый игрок бросает свой кубик D6.",
+	  diceResultPlaceholder: "Ожидание броска кубика каждой стороны",
+      shieldBashRollInfo: "Удар щитом отменяет бросок защиты. Бросает только атакующий игрок.",
+      attacker: "Атакующий игрок",
+      defender: "Защищающийся игрок",
+      attackLabel: "Атака",
+      defenseLabel: "Защита",
+      rollAttack: "Бросить кубик атаки",
+      rollDefense: "Бросить кубик защиты",
+      applyResult: "Применить результат",
+      effectsTitle: "Активные эффекты",
+      noEffects: "Нет активных эффектов, влияющих на этот бросок.",
+      openingTitle: "Определение первого хода",
+      openingIntro: "Орда и Альянс бросают по одному кубику D6. Команда с большим результатом ходит первой.",
+      openingHorde: "Бросок Орды",
+      openingAlliance: "Бросок Альянса",
+      rollHorde: "Бросить кубик Орды",
+      rollAlliance: "Бросить кубик Альянса",
+      rerollOpening: "Ничья — перебросить",
+      startWithHorde: "Начать игру: первой ходит Орда",
+      startWithAlliance: "Начать игру: первым ходит Альянс",
+      openingWaitingHorde: "Ожидается бросок Орды.",
+      openingWaitingAlliance: "Ожидается бросок Альянса.",
+      openingTie: "Ничья! Оба игрока должны перебросить кубики.",
+      openingWinner: teamName => `Первой ходит команда «${teamName}». Подтвердите начало игры.`,
+      rolling: "Кубик вращается…",
+      result: value => `Результат: ${value}`,
+      rollingFor: teamName => `Бросает ${teamName}`,
+      defenseSkipped: "Защита отменена",
+      waitingAttack: teamName => `Ожидается бросок атаки: ${teamName}.`,
+      waitingDefense: (value, teamName) => `Атака выбросила ${value}. Теперь бросает защита: ${teamName}.`,
+      bothRolled: "Оба броска завершены. Проверьте результаты и нажмите «Применить результат».",
+      attackDamage: "Атака",
+      defenseReduction: "Защита",
+      totalDamage: value => `ИТОГ: ${value} урона`,
+      beforeArmor: "Предварительный урон до защитных эффектов, щита и брони.",
+      restoredDice: "Сохранённый бросок восстановлен. Продолжите, если один из игроков ещё не бросил кубик.",
+      skipTarget: "Пропустить",
+      chooseHighlightedTarget: "Выберите подсвеченную цель.",
+      gameOver: "Игра окончена",
+      turnLabel: teamName => `${teamName} — ход`,
+      roundLabel: (round, unitName) => `Раунд ${round} · ${unitName}`,
+      unitHealth: (teamName, hp, maxHp) => `${teamName} · ${hp}/${maxHp} очков здоровья`,
+      deadUnit: "· повержен",
+      hp: "очков здоровья"
+    },
+    prompts: {
+      enemyAttack: "Выберите врага для атаки.",
+      shieldBash: "Выберите врага. При его следующей обычной атаке бросок защиты будет пропущен.",
+      execute: "Выберите врага с 3 очков здоровья или меньше.",
+      enemy: "Выберите врага.",
+      ally: "Выберите союзника.",
+      donor: "Выберите союзника-донора здоровья.",
+      recipient: "Выберите союзника, который получит здоровье.",
+      intercept: "Выберите союзника, которого нужно защитить Перехватом.",
+      silence: "Выберите врага, которого нужно обезмолвить.",
+      primary: "Выберите основную цель.",
+      lightningSecondary: "Выберите другого врага, который получит 1 урон.",
+      blizzardSecondary: (current, total) => `Выберите дополнительную цель Метели (${current}/${total})`,
+      skipOptional: " (или пропустите).",
+      tapTarget: " Нажмите на подходящего бойца."
+    },
+    effects: {
+      shield: value => `Глухая оборона: поглощает до ${value} урона`,
+      armor: value => `Нечестивая броня: поглощает до ${value} урона`,
+      dodgeAttacker: "Уклонение: может защитить от ответного эффекта",
+      dodgeDefender: "Уклонение: отменит эту атаку",
+      invisible: "Невидимость: обычная атака промахнётся",
+      retaliation: "Возмездие: нанесёт 1 ответный урон при потере очков здоровья",
+      runesDefender: "Руны: нанесут 2 ответного урона при потере очков здоровья",
+      runesAttacker: "Руны: могут сработать от ответного урона",
+      haste: "Ускорение: после этой атаки будет дополнительная атака",
+      bloodlust: value => `Жажда крови: +${value} урона к этой атаке`,
+      bash: "Удар щитом: кубик защиты не бросается"
+    },
+    status: {
+      shield: value => `Щит ${value}`,
+      armor: value => `Защита ${value}`,
+      dodge: "Уклонение",
+      invisible: "Невидимость",
+      silenced: "Безмолвие",
+      haste: "Ускорение",
+      bonus: value => `Атака +${value}`,
+      runes: "Руны",
+      intercept: "Перехват",
+      retaliation: "Возмездие",
+      bash: "Удар щитом",
+      healBlocked: "Следующее лечение заблокировано"
+    },
+    logs: {
+      newGame: "Новая игра. Определяем первого игрока броском D6.",
+      firstTurn: teamName => `По результатам броска первой ходит команда «${teamName}».`,
+      respawn: name => `${name} возрождается с полным здоровьем.`,
+      shieldExpires: name => `Глухая оборона бойца ${name} истекает.`,
+      defeated: name => `${name} повержен.`,
+      killCount: (teamName, count) => `${teamName} получает убийство (${count}).`,
+      dodge: (name, effect) => `${name} уклоняется от эффекта: ${effect}.`,
+      invisibleMiss: name => `${name} невидим: обычная атака промахивается.`,
+      shieldAbsorb: amount => `Глухая оборона поглощает ${amount}.`,
+      armorAbsorb: amount => `Нечестивая броня поглощает ${amount}.`,
+      damage: (source, amount, target, hp, maxHp) => `${source} наносит ${amount} урона бойцу ${target} (${hp}/${maxHp} очков здоровья).`,
+      retaliationDamage: name => `Возмездие наносит 1 урон бойцу ${name}.`,
+      runes: name => `Руны срабатывают против ${name}.`,
+      intercept: "Перехват перенаправляет атаку на Пехотинца.",
+      diceRoll: (teamName, rollType, value) => `${teamName} бросает кубик ${rollType}: ${value}.`,
+      attackRoll: (name, roll, damage) => `${name}: атака D6 ${roll} (${damage}); `,
+      defenseRoll: value => `защита ${value}.`,
+      defenseSkipped: "защита пропущена",
+      additionalHaste: name => `${name} может выполнить дополнительную атаку благодаря Ускорению.`,
+      shieldWall: name => `${name} получает 2 единицы поглощения от Стены щитов.`,
+      shieldBash: name => `${name} получает эффект Удара щитом.`,
+      execute: (caster, target) => `${caster} применяет Казнь к бойцу ${target}!`,
+      regeneration: (name, amount) => `${name} восстанавливает ${amount} очков здоровья.`,
+      mortalPenalty: name => `Следующее восстановление здоровья бойца ${name} будет полностью заблокировано.`,
+      healingBlocked: (name, source) => `Эффект «${source}» не восстанавливает здоровье бойцу ${name}: лечение поглощено Смертельным броском.`,
+      dodgeReady: name => `${name} готовится уклониться от следующего вредного эффекта.`,
+      bloodlust: name => `${name} получает эффект «Жажда крови».`,
+      runesReady: name => `${name} получает эффект «Руны».`,
+      hasteReady: name => `${name} получает эффект «Ускорение».`,
+      armorReady: name => `${name} получает 2 единицы Нечестивой брони.`,
+      lifeDrain: (caster, target, amount) => `${caster} похищает ${amount} очков здоровья у ${target}.`,
+      darkPact: (amount, donor, recipient) => `Тёмный союз: ${amount} очков здоровья перенесено от ${donor} к ${recipient}.`,
+      interceptReady: name => `${name} защищён Перехватом.`,
+      retaliationReady: name => `${name} активирует Возмездие.`,
+      silenced: name => `${name} будет обезмолвен на следующем ходу.`,
+      healing: (caster, amount, target) => `${caster} восстанавливает ${amount} очков здоровья бойцу ${target}.`,
+      holyShockHeal: (name, amount) => `${name} восстанавливает ${amount} очков здоровья.`,
+      invisibility: name => `${name} становится невидимым для обычных атак.`,
+      abilityMissing: name => `Для способности «${name}» не найден обработчик.`,
+      noTargets: "Нет подходящих целей.",
+      restored: "Партия восстановлена из локального сохранения."
+    },
+    modal: {
+      newGameTitle: "Начать новую игру?",
+      newGameBody: "Текущая партия будет сброшена.",
+      cancel: "Отмена",
+      start: "Начать",
+      rulesTitle: "Правила",
+      rulesBody: "Счётчик убийств не имеет ограничения. Перед началом партии обе команды бросают D6; команда с большим результатом ходит первой. При ничьей обе команды бросают снова. Далее команды ходят по очереди. В начале активации команда выбирает любого бойца, который ещё не действовал в этом раунде. После первой атаки или способности выбранного бойца сменить нельзя. Каждый боец может действовать один раз за раунд. За одну активацию можно выполнить одну обычную атаку и применить одну способность в любом порядке. Атака D6: 1–2 = 1, 3–4 = 2, 5 = 3, 6 = 4. Защита D6: 1–2 = снижение на 0, 3–4 = на 1, 5–6 = на 2. У способностей фиксированный эффект, бросок защиты не выполняется. Стена щитов поглощает до 2 урона, не суммируется и исчезает в начале следующей активации бойца или после полного поглощения. Ускорение даёт одну дополнительную обычную атаку в следующий ход усиленного бойца. Жажда крови даёт +1 урон следующей обычной атаке усиленного бойца. Поверженные бойцы возрождаются с полным здоровьем, когда наступает их следующий ход. На арене нет позиционирования и дальности. Метель наносит по 1 урону основной цели и максимум двум дополнительным врагам (не более 3 целей суммарно)."
+    },
+    errors: {
+      save: "Не удалось сохранить партию в локальном хранилище.",
+      restore: "Не удалось восстановить сохранённую партию.",
+      removeSave: "Не удалось удалить повреждённое сохранение."
+    }
+  }
+};
+const L = LANGUAGE.ru;
+// All editable game content (unit stats, ability text/effects, and icon filenames)
+// is kept in this plain data object. Put character art in icons/characters/
+// and ability art in icons/abilities/.
+const GAME_DATA={
+ settings:{attack:{1:1,2:1,3:2,4:2,5:3,6:4},defense:{1:0,2:0,3:1,4:1,5:2,6:2}},
+ teams:{
+  horde:{name:L.teams.horde,units:[
+   {id:"grunt",name:L.units.grunt,hp:10,icon:"grunt.png",abilities:[
+    {id:"shieldWall",name:L.abilities.shieldWall.name,icon:"shield-wall-grunt.png",desc:L.abilities.shieldWall.desc,type:"shield"},
+    {id:"shieldBash",name:L.abilities.shieldBash.name,icon:"shield-bash.png",desc:L.abilities.shieldBash.desc,type:"bash"},
+    {id:"execute",name:L.abilities.execute.name,icon:"execute.png",desc:L.abilities.execute.desc,type:"execute"}]},
+   {id:"troll",name:L.units.troll,hp:8,icon:"troll-axethrower.png",abilities:[
+    {id:"regeneration",name:L.abilities.regeneration.name,icon:"regeneration.png",desc:L.abilities.regeneration.desc,type:"regen"},
+    {id:"mortalThrow",name:L.abilities.mortalThrow.name,icon:"mortal-throw.png",desc:L.abilities.mortalThrow.desc,type:"mortal"},
+    {id:"dodge",name:L.abilities.dodge.name,icon:"dodge-troll.png",desc:L.abilities.dodge.desc,type:"dodge"}]},
+   {id:"ogre",name:L.units.ogre,hp:9,icon:"ogre-mage.png",abilities:[
+    {id:"bloodlust",name:L.abilities.bloodlust.name,icon:"bloodlust.png",desc:L.abilities.bloodlust.desc,type:"bloodlust"},
+    {id:"runes",name:L.abilities.runes.name,icon:"runes.png",desc:L.abilities.runes.desc,type:"runes"},
+    {id:"haste",name:L.abilities.haste.name,icon:"haste.png",desc:L.abilities.haste.desc,type:"haste"}]},
+   {id:"dk",name:L.units.dk,hp:9,icon:"death-knight.png",abilities:[
+    {id:"unholyArmor",name:L.abilities.unholyArmor.name,icon:"unholy-armor.png",desc:L.abilities.unholyArmor.desc,type:"armor"},
+    {id:"lifeDrain",name:L.abilities.lifeDrain.name,icon:"life-drain.png",desc:L.abilities.lifeDrain.desc,type:"drain"},
+    {id:"darkPact",name:L.abilities.darkPact.name,icon:"dark-pact.png",desc:L.abilities.darkPact.desc,type:"pact"}]}
+  ]},
+  alliance:{name:L.teams.alliance,units:[
+   {id:"footman",name:L.units.footman,hp:10,icon:"footman.png",abilities:[
+    {id:"intercept",name:L.abilities.intercept.name,icon:"intercept.png",desc:L.abilities.intercept.desc,type:"intercept"},
+    {id:"shieldWall",name:L.abilities.shieldWall.name,icon:"shield-wall-footman.png",desc:L.abilities.shieldWall.desc,type:"shield"},
+    {id:"retaliation",name:L.abilities.retaliation.name,icon:"retaliation.png",desc:L.abilities.retaliation.desc,type:"retaliation"}]},
+   {id:"archer",name:L.units.archer,hp:8,icon:"elven-archer.png",abilities:[
+    {id:"aimedShot",name:L.abilities.aimedShot.name,icon:"aimed-shot.png",desc:L.abilities.aimedShot.desc,type:"damage",amount:2},
+    {id:"silencingShot",name:L.abilities.silencingShot.name,icon:"silencing-shot.png",desc:L.abilities.silencingShot.desc,type:"silence"},
+    {id:"dodge",name:L.abilities.dodge.name,icon:"dodge-archer.png",desc:L.abilities.dodge.desc,type:"dodge"}]},
+   {id:"paladin",name:L.units.paladin,hp:9,icon:"paladin.png",abilities:[
+    {id:"exorcism",name:L.abilities.exorcism.name,icon:"exorcism.png",desc:L.abilities.exorcism.desc,type:"damage",amount:2},
+    {id:"heal",name:L.abilities.heal.name,icon:"heal.png",desc:L.abilities.heal.desc,type:"heal"},
+    {id:"holyShock",name:L.abilities.holyShock.name,icon:"holy-shock.png",desc:L.abilities.holyShock.desc,type:"shock"}]},
+   {id:"mage",name:L.units.mage,hp:9,icon:"mage.png",abilities:[
+    {id:"invisibility",name:L.abilities.invisibility.name,icon:"invisibility.png",desc:L.abilities.invisibility.desc,type:"invisibility"},
+    {id:"lightningStrike",name:L.abilities.lightningStrike.name,icon:"lightning-strike.png",desc:L.abilities.lightningStrike.desc,type:"lightning"},
+    {id:"blizzard",name:L.abilities.blizzard.name,icon:"blizzard.png",desc:L.abilities.blizzard.desc,type:"blizzard"}]}
+  ]}
+ }
+};
+
+// -----------------------------------------------------------------------------
+// 1. Runtime state and shared game helpers
+// -----------------------------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+const U = {};
+const order = ["horde", "alliance"];
+
+let turn = 0;
+let round = 1;
+let score = { horde: 0, alliance: 0 };
+let selected = "";
+let activationLocked = false;
+let activatedThisRound = { horde: [], alliance: [] };
+let mode = "";
+let pending = null;
+let diceRollState = null;
+let openingRollState = null;
+let firstTeam = "horde";
+let matchStarted = true;
+let logs = [];
+let over = false;
+
+// Teams alternate activations. Each team chooses one unit that has not acted this round.
+const team = () => (turn % 2 === 0 ? firstTeam : enemy(firstTeam));
+const enemy = teamId => teamId === "horde" ? "alliance" : "horde";
+const roster = teamId => GAME_DATA.teams[teamId].units.map(definition => U[definition.id]);
+const availableUnits = teamId => roster(teamId).filter(
+  unit => !activatedThisRound[teamId].includes(unit.id)
+);
+const active = () => {
+  const chosen = U[selected];
+  if (chosen && chosen.team === team()) return chosen;
+  return availableUnits(team())[0] || null;
+};
+const alive = unit => unit.hp > 0;
+const roll = () => 1 + Math.floor(Math.random() * 6);
+const path = (folder, file) => `icons/${folder}/${file}`;
+
+// -----------------------------------------------------------------------------
+// Local save system
+// The game is saved automatically in this browser. Saves are versioned so a
+// future code update can reject an incompatible snapshot without breaking play.
+// -----------------------------------------------------------------------------
+
+const SAVE_KEY = "warcraft2SkirmishSave";
+const SAVE_VERSION = 3;
+
+// Only mutable gameplay fields are persisted. Names, icons, ability definitions,
+// team membership, and max HP always come from the current GAME_DATA definitions.
+const SAVED_UNIT_FIELDS = [
+  "hp", "shield", "armor", "dodge", "invisible", "intercept",
+  "retaliation", "runes", "bash", "silenced", "haste",
+  "bonus", "healPenalty", "usedA", "usedB", "_dead"
+];
+
+function initializeUnits() {
+  for (const teamId of order) {
+    for (const definition of GAME_DATA.teams[teamId].units) {
+      U[definition.id] = {
+        ...definition,
+        team: teamId,
+        maxHp: definition.hp,
+        shield: 0,
+        armor: 0,
+        dodge: false,
+        invisible: false,
+        intercept: false,
+        retaliation: false,
+        runes: false,
+        bash: false,
+        silenced: false,
+        haste: false,
+        bonus: 0,
+        healPenalty: 0,
+        usedA: false,
+        usedB: false,
+        _dead: false
+      };
+    }
+  }
+}
+
+function createSaveSnapshot() {
+  const savedUnits = {};
+
+  for (const [id, unit] of Object.entries(U)) {
+    savedUnits[id] = {};
+    for (const field of SAVED_UNIT_FIELDS) {
+      savedUnits[id][field] = unit[field];
+    }
+  }
+
+  // Pending target callbacks are functions and cannot be serialized. Do not
+  // overwrite the last stable save while a target is being chosen; reloading
+  // then safely returns to the state immediately before that selection began.
+  const savedDiceState = diceRollState
+    ? {
+        ...diceRollState,
+        // A refresh during the visual animation should simply allow that player
+        // to roll again. Completed rolls and their results are retained.
+        attackAnimating: false,
+        defenseAnimating: false
+      }
+    : null;
+
+  return {
+    version: SAVE_VERSION,
+    savedAt: Date.now(),
+    turn,
+    round,
+    score: { horde: score.horde, alliance: score.alliance },
+    selected,
+    activationLocked,
+    activatedThisRound: {
+      horde: [...activatedThisRound.horde],
+      alliance: [...activatedThisRound.alliance]
+    },
+    over,
+    firstTeam,
+    matchStarted,
+    openingRollState: openingRollState
+      ? {
+          ...openingRollState,
+          hordeAnimating: false,
+          allianceAnimating: false
+        }
+      : null,
+    units: savedUnits,
+    logs: logs.slice(0, 100),
+    diceRollState: savedDiceState,
+    tableMode: $("tableMode") ? $("tableMode").checked : false
+  };
+}
+
+function saveGame() {
+  // Avoid persisting partial multi-target effects while a follow-up target is
+  // still being selected. The previous stable snapshot remains recoverable.
+  if (mode === "target") return;
+
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(createSaveSnapshot()));
+  } catch (error) {
+    // Storage can be disabled or full (for example, in private browsing modes).
+    console.warn(L.errors.save, error);
+  }
+}
+
+function isValidDiceSave(saved) {
+  if (!saved || typeof saved !== "object") return false;
+  if (!U[saved.attackerId] || !U[saved.targetId]) return false;
+  if (typeof saved.skipDefense !== "boolean") return false;
+  if (!Number.isInteger(saved.attackBonus)) return false;
+
+  const validRoll = value => value === null || (Number.isInteger(value) && value >= 1 && value <= 6);
+  if (!validRoll(saved.attackRoll) || !validRoll(saved.defenseRoll)) return false;
+
+  if (saved.attackRolled && !Number.isInteger(saved.attackRoll)) return false;
+  if (!saved.skipDefense && saved.defenseRolled && !Number.isInteger(saved.defenseRoll)) return false;
+
+  return true;
+}
+
+function isValidOpeningRollSave(saved) {
+  if (!saved || typeof saved !== "object") return false;
+  const validRoll = value => value === null || (Number.isInteger(value) && value >= 1 && value <= 6);
+  return validRoll(saved.hordeRoll) && validRoll(saved.allianceRoll);
+}
+
+function restoreGame() {
+  let saved;
+
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+
+    saved = JSON.parse(raw);
+    if (!saved || ![1, 2, SAVE_VERSION].includes(saved.version) || !saved.units) return false;
+
+    initializeUnits();
+
+    for (const [id, unit] of Object.entries(U)) {
+      const stored = saved.units[id];
+      if (!stored || typeof stored !== "object") continue;
+
+      for (const field of SAVED_UNIT_FIELDS) {
+        const value = stored[field];
+
+        if (typeof unit[field] === "boolean") {
+          if (typeof value === "boolean") unit[field] = value;
+        } else if (typeof unit[field] === "number") {
+          if (Number.isFinite(value)) {
+            const limits = {
+              hp: [0, unit.maxHp],
+              shield: [0, 2],
+              armor: [0, 2],
+              bonus: [0, 10],
+              healPenalty: [0, 10]
+            };
+            const [min, max] = limits[field] || [-1000000, 1000000];
+            unit[field] = Math.max(min, Math.min(max, Math.trunc(value)));
+          }
+        }
+      }
+
+      // Keep the defeated flag consistent with HP even if an old/corrupt save
+      // contains contradictory values.
+      if (unit.hp <= 0) unit._dead = true;
+    }
+
+    turn = Number.isSafeInteger(saved.turn) && saved.turn >= 0 ? saved.turn : 0;
+    round = Number.isSafeInteger(saved.round) && saved.round >= 1 ? saved.round : 1;
+    score = {
+      horde: Number.isSafeInteger(saved.score?.horde) && saved.score.horde >= 0 ? saved.score.horde : 0,
+      alliance: Number.isSafeInteger(saved.score?.alliance) && saved.score.alliance >= 0 ? saved.score.alliance : 0
+    };
+    over = saved.over === true;
+    firstTeam = saved.firstTeam === "alliance" ? "alliance" : "horde";
+
+    if (saved.version >= 3 && saved.activatedThisRound) {
+      activatedThisRound = {
+        horde: Array.isArray(saved.activatedThisRound.horde)
+          ? saved.activatedThisRound.horde.filter(id => roster("horde").some(unit => unit.id === id))
+          : [],
+        alliance: Array.isArray(saved.activatedThisRound.alliance)
+          ? saved.activatedThisRound.alliance.filter(id => roster("alliance").some(unit => unit.id === id))
+          : []
+      };
+      activationLocked = saved.activationLocked === true;
+    } else {
+      // Migrate old fixed-roster rotation saves into the new round-usage lists.
+      const turnInRound = turn % 8;
+      const firstCount = Math.floor((turnInRound + 1) / 2);
+      const otherCount = Math.floor(turnInRound / 2);
+      const otherTeam = enemy(firstTeam);
+      activatedThisRound = {
+        [firstTeam]: roster(firstTeam).slice(0, firstCount).map(unit => unit.id),
+        [otherTeam]: roster(otherTeam).slice(0, otherCount).map(unit => unit.id)
+      };
+      const legacyCurrent = GAME_DATA.teams[team()].units[
+        Math.floor(turnInRound / 2) % GAME_DATA.teams[team()].units.length
+      ];
+      selected = legacyCurrent ? legacyCurrent.id : "";
+      activationLocked = !!(selected && (U[selected].usedA || U[selected].usedB));
+    }
+
+    // v1 saves predate the opening roll and are treated as already-started matches.
+    matchStarted = saved.version === 1 ? true : saved.matchStarted !== false;
+    openingRollState = !matchStarted && isValidOpeningRollSave(saved.openingRollState)
+      ? {
+          ...saved.openingRollState,
+          hordeAnimating: false,
+          allianceAnimating: false
+        }
+      : null;
+    logs = Array.isArray(saved.logs)
+      ? saved.logs.filter(entry => typeof entry === "string").slice(0, 100)
+      : [];
+
+    if (saved.version >= 3) {
+      const candidate = typeof saved.selected === "string" ? U[saved.selected] : null;
+      selected = candidate
+        && candidate.team === team()
+        && !activatedThisRound[candidate.team].includes(candidate.id)
+        ? candidate.id
+        : (matchStarted ? availableUnits(team())[0]?.id || "" : "");
+    } else if (matchStarted && !selected) {
+      selected = availableUnits(team())[0]?.id || "";
+    }
+
+    // Target selection is intentionally not restored because its continuation
+    // is a JavaScript callback. A pending dice dialog, however, is serializable.
+    mode = "";
+    pending = null;
+
+    diceRollState = isValidDiceSave(saved.diceRollState)
+      ? {
+          ...saved.diceRollState,
+          attackAnimating: false,
+          defenseAnimating: false
+        }
+      : null;
+
+    if (saved.version < 3 && diceRollState) activationLocked = true;
+
+    if ($("tableMode")) {
+      $("tableMode").checked = saved.tableMode === true;
+      document.body.classList.toggle("table-mode", $("tableMode").checked);
+    }
+
+    addLog(L.logs.restored);
+
+    if (matchStarted) {
+      render();
+      if (diceRollState) restoreDiceDialog();
+    } else {
+      openOpeningDiceDialog();
+    }
+
+    return true;
+  } catch (error) {
+    console.warn(L.errors.restore, error);
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (storageError) {
+      console.warn(L.errors.removeSave, storageError);
+    }
+    return false;
+  }
+}
+
+// The battle log is newest-first and intentionally capped to avoid unbounded growth.
+function addLog(message) {
+  logs.unshift(message);
+  logs = logs.slice(0, 100);
+  $("log").innerHTML = logs.map(entry => `<p>${entry}</p>`).join("");
+}
+
+// Remove every temporary status. Used when a defeated unit respawns.
+function clearAllStatuses(unit) {
+  unit.shield = 0;
+  unit.armor = 0;
+  unit.dodge = false;
+  unit.invisible = false;
+  unit.intercept = false;
+  unit.retaliation = false;
+  unit.runes = false;
+  unit.bash = false;
+  unit.silenced = false;
+  unit.haste = false;
+  unit.bonus = 0;
+  unit.healPenalty = 0;
+}
+
+// -----------------------------------------------------------------------------
+// 2. Match setup, respawns, and activation lifecycle
+// -----------------------------------------------------------------------------
+
+function reset() {
+  initializeUnits();
+
+  turn = 0;
+  round = 1;
+  score = { horde: 0, alliance: 0 };
+  selected = "";
+  activationLocked = false;
+  activatedThisRound = { horde: [], alliance: [] };
+  mode = "";
+  pending = null;
+  diceRollState = null;
+  firstTeam = "horde";
+  matchStarted = false;
+  openingRollState = {
+    hordeRoll: null,
+    allianceRoll: null,
+    hordeAnimating: false,
+    allianceAnimating: false
+  };
+  $("diceDialog").classList.remove("open");
+  document.body.classList.remove("horde-active", "alliance-active");
+  over = false;
+  logs = [];
+
+  addLog(L.logs.newGame);
+  openOpeningDiceDialog();
+  saveGame();
+}
+
+function prepareUnitActivation(unit) {
+  if (!unit) return false;
+
+  // Respawn is processed when the selected unit commits to its activation.
+  if (!alive(unit)) {
+    unit.hp = unit.maxHp;
+    unit._dead = false;
+    clearAllStatuses(unit);
+    addLog(L.logs.respawn(unit.name));
+    renderBoard();
+  }
+
+  // These effects expire at the beginning of this unit's actual activation.
+  if (unit.shield > 0) addLog(L.logs.shieldExpires(unit.name));
+  unit.shield = 0;
+  unit.usedA = false;
+  unit.usedB = false;
+  unit.invisible = false;
+  unit.intercept = false;
+  unit.retaliation = false;
+  unit.armor = 0;
+
+  return true;
+}
+
+function lockSelectedUnit() {
+  const unit = active();
+  if (!unit) return null;
+
+  if (!activationLocked) {
+    if (activatedThisRound[unit.team].includes(unit.id)) return null;
+    if (!prepareUnitActivation(unit)) return null;
+    activationLocked = true;
+    saveGame();
+  }
+
+  return unit;
+}
+
+function startTurn() {
+  if (!matchStarted) return;
+
+  // Each team chooses an unused unit at the beginning of its activation.
+  activationLocked = false;
+  mode = "";
+  pending = null;
+
+  const choices = availableUnits(team());
+  selected = choices.length ? choices[0].id : "";
+  render();
+}
+
+function next() {
+  if (!matchStarted || over || diceRollState || openingRollState || mode === "target") return;
+
+  const actingTeam = team();
+  const unit = active();
+  if (!unit) return;
+
+  // Even an activation ended without actions counts for the selected unit.
+  if (!activationLocked) {
+    prepareUnitActivation(unit);
+    activationLocked = true;
+  }
+
+  unit.silenced = false;
+  unit.haste = false;
+  unit.bonus = 0;
+
+  if (!activatedThisRound[actingTeam].includes(unit.id)) {
+    activatedThisRound[actingTeam].push(unit.id);
+  }
+
+  turn++;
+
+  // Four activations per team complete one round.
+  if (turn % 8 === 0) {
+    round++;
+    activatedThisRound = { horde: [], alliance: [] };
+  }
+
+  activationLocked = false;
+  startTurn();
+}
+
+// -----------------------------------------------------------------------------
+// Shared healing rules
+// Mortal Throw marks a unit with one pending healing block. It does not stack:
+// another Mortal Throw leaves the same single-use block in place.
+// Any positive HP restoration is blocked once, regardless of the source.
+// -----------------------------------------------------------------------------
+
+function consumeHealingBlock(target, amount, source) {
+  if (amount <= 0 || target.healPenalty <= 0) return false;
+
+  target.healPenalty = 0;
+  addLog(L.logs.healingBlocked(target.name, source));
+  return true;
+}
+
+function restoreHealth(target, requestedAmount, source) {
+  const amount = Math.max(0, Math.min(
+    requestedAmount,
+    target.maxHp - target.hp
+  ));
+
+  if (amount <= 0) return 0;
+  if (consumeHealingBlock(target, amount, source)) return 0;
+
+  target.hp += amount;
+  return amount;
+}
+
+// HP transfers (Life Drain and Dark Pact) also restore HP to the recipient.
+// If that recipient has Mortal Throw's block, the transfer is prevented and
+// the donor keeps their HP; there is no one-sided health loss.
+function transferHealth(donor, recipient, requestedAmount, source) {
+  const amount = Math.max(0, Math.min(
+    requestedAmount,
+    donor.hp - 1,
+    recipient.maxHp - recipient.hp
+  ));
+
+  if (amount <= 0) return 0;
+  if (consumeHealingBlock(recipient, amount, source)) return 0;
+
+  donor.hp -= amount;
+  recipient.hp += amount;
+  return amount;
+}
+
+// -----------------------------------------------------------------------------
+// 3. Defeats, damage resolution, and defensive status handling
+// -----------------------------------------------------------------------------
+
+function kill(killerTeam, victim) {
+  if (victim.hp <= 0 && victim._dead) return;
+
+  victim.hp = 0;
+  victim._dead = true;
+  addLog(L.logs.defeated(victim.name));
+
+  if (killerTeam) {
+    score[killerTeam]++;
+    addLog(L.logs.killCount(GAME_DATA.teams[killerTeam].name, score[killerTeam]));
+  }
+}
+
+// Dodge prevents the next harmful effect and is consumed when it triggers.
+function evade(target, effectName) {
+  if (!target.dodge) return false;
+
+  target.dodge = false;
+  addLog(L.logs.dodge(target.name, effectName));
+  return true;
+}
+
+// All ordinary damage passes through this function so shields, armor,
+// Dodge, Retaliation, and Runes resolve consistently.
+function hit(target, amount, source, kind = "ability") {
+  if (!alive(target)) return;
+
+  if (kind === "attack" && target.invisible) {
+    addLog(L.logs.invisibleMiss(target.name));
+    return;
+  }
+
+  if (evade(target, kind === "attack" ? L.ui.normalAttack : L.ui.abilityEffect)) return;
+  if (amount <= 0) return;
+
+  let remainingDamage = amount;
+
+  // Shield Wall is a finite pool of up to 2 damage and is consumed by damage.
+  if (target.shield > 0) {
+    const absorbed = Math.min(remainingDamage, target.shield);
+    target.shield -= absorbed;
+    remainingDamage -= absorbed;
+    addLog(L.logs.shieldAbsorb(absorbed));
+  }
+
+  if (target.armor > 0) {
+    const absorbed = Math.min(remainingDamage, target.armor);
+    target.armor -= absorbed;
+    remainingDamage -= absorbed;
+    addLog(L.logs.armorAbsorb(absorbed));
+  }
+
+  const dealt = Math.min(target.hp, remainingDamage);
+  target.hp -= dealt;
+
+  if (dealt > 0) {
+    addLog(L.logs.damage(source.name, dealt, target.name, target.hp, target.maxHp));
+  }
+
+  // Retaliation damages the source after the defender actually takes damage.
+  if (target.retaliation && source.team !== target.team && dealt > 0) {
+    if (!evade(source, L.abilities.retaliation.name)) {
+      source.hp = Math.max(0, source.hp - 1);
+      addLog(L.logs.retaliationDamage(source.name));
+      if (!source.hp) kill(target.team, source);
+    }
+  }
+
+  // Runes trigger once after their owner is damaged by an enemy.
+  if (target.runes && source.team !== target.team && dealt > 0) {
+    target.runes = false;
+    addLog(L.logs.runes(source.name));
+    hit(source, 2, target);
+  }
+
+  if (!target.hp) kill(source.team, target);
+}
+
+// -----------------------------------------------------------------------------
+// 4. Target selection and click handling
+// -----------------------------------------------------------------------------
+
+function pick(prompt, validIds, onSelect, onSkip = null, abilityId = null) {
+  mode = "target";
+  pending = {
+    valid: validIds,
+    fn: onSelect,
+    onSkip,
+    allowSkip: !!onSkip,
+    abilityId
+  };
+
+  $("hint").textContent = prompt
+    + (onSkip ? L.prompts.skipOptional : "")
+    + L.prompts.tapTarget;
+  render();
+}
+
+function clickUnit(id) {
+  if (!matchStarted || over || diceRollState || openingRollState) return;
+
+  const unit = U[id];
+  if (!unit) return;
+
+  // Target selection takes priority, so opposing units remain clickable as targets.
+  if (mode === "target") {
+    if (!pending || !pending.valid.includes(id)) return;
+
+    const onSelect = pending.fn;
+    mode = "";
+    pending = null;
+    onSelect(unit);
+    render();
+    return;
+  }
+
+  // Once an attack or an ability is initiated, another unit cannot be chosen.
+  if (activationLocked) return;
+  if (unit.team !== team()) return;
+  if (activatedThisRound[unit.team].includes(unit.id)) return;
+
+  selected = id;
+  render();
+}
+
+// -----------------------------------------------------------------------------
+// 5. Ordinary attack action
+// -----------------------------------------------------------------------------
+
+function attack() {
+  if (!matchStarted || openingRollState || over || diceRollState || mode === "target") return;
+
+  const preview = active();
+  if (!preview || (activationLocked && preview.usedA)) return;
+
+  const availableTargets = roster(enemy(team())).filter(alive);
+  if (!availableTargets.length) {
+    addLog(L.logs.noTargets);
+    return;
+  }
+
+  // Starting an attack locks the selected unit through target selection and dice resolution.
+  const attacker = lockSelectedUnit();
+  if (!attacker || attacker.usedA || !alive(attacker)) return;
+
+  pick(L.prompts.enemyAttack, availableTargets.map(unit => unit.id), selectedTarget => {
+    let target = selectedTarget;
+
+    if (selectedTarget.intercept) {
+      const footman = roster(selectedTarget.team).find(
+        unit => unit.id === "footman" && alive(unit)
+      );
+
+      if (footman) {
+        target = footman;
+        addLog(L.logs.intercept);
+        selectedTarget.intercept = false;
+      }
+    }
+
+    const skipDefense = target.bash;
+    const attackBonus = attacker.bonus;
+    attacker.bonus = 0;
+    target.bash = false;
+    attacker.usedA = true;
+
+    openDiceDialog(attacker, target, skipDefense, attackBonus);
+  });
+}
+
+// Open a modal in which the attacker and defender make their own D6 rolls.
+// The final damage is not resolved until the user confirms after both rolls.
+// Escape dynamic labels before inserting the effect chips into the dialog.
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function diceEffectsFor(unit, role, state) {
+  const effects = [];
+
+  if (role === "attacker") {
+    if (state.attackBonus > 0) effects.push(L.effects.bloodlust(state.attackBonus));
+    if (unit.haste) effects.push(L.effects.haste);
+    if (unit.dodge) effects.push(L.effects.dodgeAttacker);
+    if (unit.shield > 0) effects.push(L.effects.shield(unit.shield));
+    if (unit.armor > 0) effects.push(L.effects.armor(unit.armor));
+    if (unit.runes) effects.push(L.effects.runesAttacker);
+  } else {
+    if (state.skipDefense) effects.push(L.effects.bash);
+    if (unit.dodge) effects.push(L.effects.dodgeDefender);
+    if (unit.invisible) effects.push(L.effects.invisible);
+    if (unit.shield > 0) effects.push(L.effects.shield(unit.shield));
+    if (unit.armor > 0) effects.push(L.effects.armor(unit.armor));
+    if (unit.retaliation) effects.push(L.effects.retaliation);
+    if (unit.runes) effects.push(L.effects.runesDefender);
+  }
+
+  return effects;
+}
+
+function renderDiceEffects(elementId, unit, role, state) {
+  const labels = diceEffectsFor(unit, role, state);
+  const target = $(elementId);
+
+  target.innerHTML = labels.length
+    ? labels.map(label => `<span class="effect-chip">${escapeHtml(label)}</span>`).join("")
+    : `<span class="effect-empty">${L.ui.noEffects}</span>`;
+}
+
+function setDicePortrait(imageId, unit) {
+  const image = $(imageId);
+  image.src = path("characters", unit.icon);
+  image.alt = unit.name;
+  image.style.visibility = "visible";
+  image.onerror = () => {
+    image.style.visibility = "hidden";
+  };
+}
+
+function setImagePortrait(imageId, icon) {
+  const image = $(imageId);
+  image.src = "icons/" + icon;
+  image.style.visibility = "visible";
+  image.onerror = () => {
+    image.style.visibility = "hidden";
+  };
+}
+
+function setDiceResult(html) {
+  $("diceResult").innerHTML = html;
+  $("diceResultMirror").innerHTML = html;
+}
+
+function openDiceDialog(attacker, target, skipDefense, attackBonus) {
+  diceRollState = {
+    attackerId: attacker.id,
+    targetId: target.id,
+    skipDefense,
+    attackBonus,
+    attackRoll: null,
+    defenseRoll: null,
+    attackAnimating: false,
+    defenseAnimating: false,
+    attackRolled: false,
+    defenseRolled: skipDefense
+  };
+
+  $("diceDialogTitle").textContent = L.ui.diceAttackTitle;
+  $("attackDicePlayer").textContent = `${GAME_DATA.teams[attacker.team].name} · ${L.ui.attackLabel}`;
+  $("attackDiceUnit").textContent = attacker.name;
+  $("defenseDicePlayer").textContent = `${GAME_DATA.teams[target.team].name} · ${L.ui.defenseLabel}`;
+  $("defenseDiceUnit").textContent = target.name;
+  $("attackEffectsTitle").textContent = L.ui.effectsTitle;
+  $("defenseEffectsTitle").textContent = L.ui.effectsTitle;
+
+  $("attackDie").textContent = "?";
+  $("defenseDie").textContent = skipDefense ? "—" : "?";
+  $("defenseDie").classList.toggle("skipped", skipDefense);
+  $("diceIntro").textContent = skipDefense
+    ? L.ui.shieldBashRollInfo
+    : L.ui.diceIntro;
+
+  $("diceDialog").classList.add("open");
+  renderDiceDialog();
+}
+
+// Rebuild the dice dialog labels after restoring a pending attack from storage.
+function restoreDiceDialog() {
+  if (!diceRollState) return;
+
+  const attacker = U[diceRollState.attackerId];
+  const defender = U[diceRollState.targetId];
+
+  $("diceDialogTitle").textContent = L.ui.diceAttackTitle;
+  $("attackDicePlayer").textContent = `${GAME_DATA.teams[attacker.team].name} · ${L.ui.attackLabel}`;
+  $("attackDiceUnit").textContent = attacker.name;
+  $("defenseDicePlayer").textContent = `${GAME_DATA.teams[defender.team].name} · ${L.ui.defenseLabel}`;
+  $("defenseDiceUnit").textContent = defender.name;
+  $("attackEffectsTitle").textContent = L.ui.effectsTitle;
+  $("defenseEffectsTitle").textContent = L.ui.effectsTitle;
+  $("diceIntro").textContent = diceRollState.skipDefense
+    ? L.ui.shieldBashRollInfo
+    : L.ui.restoredDice;
+
+  $("diceDialog").classList.add("open");
+  renderDiceDialog();
+}
+
+// Animate one die independently. Its final random result is generated only
+// when the animation ends, and each side can roll only once per attack.
+function animatePlayerDie(side) {
+  if (!diceRollState) return;
+
+  const isAttack = side === "attack";
+  const rolledKey = isAttack ? "attackRolled" : "defenseRolled";
+  const animatingKey = isAttack ? "attackAnimating" : "defenseAnimating";
+  const resultKey = isAttack ? "attackRoll" : "defenseRoll";
+  const die = $(isAttack ? "attackDie" : "defenseDie");
+
+  if (diceRollState[rolledKey] || diceRollState[animatingKey]) return;
+  
+  $("cancelDiceDialogButton").disabled = true;
+
+  diceRollState[animatingKey] = true;
+  renderDiceDialog();
+  die.classList.add("rolling");
+
+  let animationFrames = 0;
+  const animation = setInterval(() => {
+    if (!diceRollState) {
+      clearInterval(animation);
+      return;
+    }
+    die.textContent = roll();
+    animationFrames++;
+  }, 75);
+  
+  setTimeout(() => {
+    clearInterval(animation);
+    if (!diceRollState) return;
+
+    const finalRoll = roll();
+    diceRollState[resultKey] = finalRoll;
+    diceRollState[rolledKey] = true;
+    diceRollState[animatingKey] = false;
+
+    const playerTeam = isAttack
+      ? U[diceRollState.attackerId].team
+      : U[diceRollState.targetId].team;
+    const playerName = GAME_DATA.teams[playerTeam].name;
+    addLog(L.logs.diceRoll(playerName, isAttack ? L.ui.attackLabel.toLowerCase() : L.ui.defenseLabel.toLowerCase(), finalRoll));
+
+    renderDiceDialog();
+	
+  }, 900);
+}
+
+// Refresh the dice dialog after each player's roll.
+function renderDiceDialog() {
+  if (openingRollState) {
+    renderOpeningDiceDialog();
+    return;
+  }
+  if (!diceRollState) return;
+
+  const state = diceRollState;
+  const attackDie = $("attackDie");
+  const defenseDie = $("defenseDie");
+  const attackButton = $("attackRollButton");
+  const defenseButton = $("defenseRollButton");
+  const attacker = U[state.attackerId];
+  const defender = U[state.targetId];
+
+  $("diceDialogTitle").textContent = L.ui.diceAttackTitle;
+  $("attackDicePanel").classList.toggle("horde-facing", attacker.team === "horde");
+  $("defenseDicePanel").classList.toggle("horde-facing", defender.team === "horde");
+  setDicePortrait("attackDiceIcon", attacker);
+  setDicePortrait("defenseDiceIcon", defender);
+  setDiceResult(`<span class="result-note">${L.ui.diceResultPlaceholder}</span>`);
+  $("attackEffectsTitle").textContent = L.ui.effectsTitle;
+  $("defenseEffectsTitle").textContent = L.ui.effectsTitle;
+  $("attackDiceEffects").style.display = "";
+  $("defenseDiceEffects").style.display = "";
+  renderDiceEffects("attackDiceEffects", attacker, "attacker", state);
+  renderDiceEffects("defenseDiceEffects", defender, "defender", state);
+
+  attackDie.textContent = state.attackAnimating ? attackDie.textContent : (state.attackRoll ?? "?");
+  defenseDie.textContent = state.skipDefense
+    ? "—"
+    : (state.defenseAnimating ? defenseDie.textContent : (state.defenseRoll ?? "?"));
+
+  attackDie.classList.toggle("rolling", state.attackAnimating);
+  defenseDie.classList.toggle("rolling", state.defenseAnimating);
+  defenseDie.classList.toggle("skipped", state.skipDefense);
+
+  attackButton.disabled = state.attackRolled || state.attackAnimating;
+  attackButton.classList.toggle("rolled", state.attackRolled);
+  attackButton.textContent = state.attackAnimating
+    ? L.ui.rolling
+    : state.attackRolled
+      ? L.ui.result(state.attackRoll)
+      : L.ui.rollingFor(GAME_DATA.teams[attacker.team].name);
+
+  defenseButton.disabled = state.skipDefense || state.defenseRolled || state.defenseAnimating;
+  defenseButton.classList.toggle("rolled", state.defenseRolled && !state.skipDefense);
+  defenseButton.textContent = state.skipDefense
+    ? L.ui.defenseSkipped
+    : state.defenseAnimating
+      ? L.ui.rolling
+      : state.defenseRolled
+        ? L.ui.result(state.defenseRoll)
+        : L.ui.rollingFor(GAME_DATA.teams[defender.team].name);
+
+  const bothComplete = state.attackRolled && state.defenseRolled;
+  const attackDamagePreview = state.attackRolled ? GAME_DATA.settings.attack[state.attackRoll] : null;
+  const defenseReductionPreview = state.defenseRolled && !state.skipDefense
+    ? GAME_DATA.settings.defense[state.defenseRoll]
+    : (state.skipDefense ? 0 : null);
+  $("attackMirrorResult").textContent = state.attackRolled
+    ? `${L.ui.attackDamage}: ${attackDamagePreview}`
+    : L.ui.waitingAttack(GAME_DATA.teams[attacker.team].name);
+  $("defenseMirrorResult").textContent = state.defenseRolled
+    ? `${L.ui.defenseReduction}: −${defenseReductionPreview}`
+    : L.ui.waitingDefense(state.attackRoll || "?", GAME_DATA.teams[defender.team].name);
+  $("diceResolveButton").disabled = !bothComplete;
+  $("diceResolveButton").textContent = L.ui.applyResult;
+  $("cancelDiceDialogButton").textContent = L.ui.cancelAttack;
+
+  if (!state.attackRolled) {
+    $("diceStatus").textContent = L.ui.waitingAttack(GAME_DATA.teams[attacker.team].name);
+  } else if (!state.defenseRolled) {
+    $("diceStatus").textContent = L.ui.waitingDefense(state.attackRoll, GAME_DATA.teams[defender.team].name);
+	$("cancelDiceDialogButton").disabled = true;
+  } else {
+    $("diceStatus").textContent = L.ui.bothRolled;
+	$("cancelDiceDialogButton").disabled = true;
+  }
+  
+  if (bothComplete) {
+    const attackDamage = GAME_DATA.settings.attack[state.attackRoll];
+    const defenseReduction = state.skipDefense
+      ? 0
+      : GAME_DATA.settings.defense[state.defenseRoll];
+    const damage = Math.max(0, attackDamage - defenseReduction) + state.attackBonus;
+
+    setDiceResult(
+      `${L.ui.attackDamage}: ${attackDamage} · ${L.ui.defenseReduction}: −${defenseReduction}`
+      + (state.attackBonus ? ` · ${L.effects.bloodlust(state.attackBonus)}` : "")
+      + `<span class="result-total">${L.ui.totalDamage(damage)}</span>`
+      + `<span class="result-note">${L.ui.beforeArmor}</span>`
+    );
+  }
+
+  saveGame();
+}
+
+// Close only when the user confirms. Until then both dice and their results
+// remain visible to both players in the shared hot-seat dialog.
+function resolveDiceAttack() {
+  if (!diceRollState || !diceRollState.attackRolled || !diceRollState.defenseRolled) return;
+
+  const state = diceRollState;
+  const attacker = U[state.attackerId];
+  const target = U[state.targetId];
+  if (!attacker || !target) return;
+
+  const attackRoll = state.attackRoll;
+  const defenseRoll = state.skipDefense ? null : state.defenseRoll;
+  const rawDamage = GAME_DATA.settings.attack[attackRoll];
+  const damageReduction = state.skipDefense
+    ? 0
+    : GAME_DATA.settings.defense[defenseRoll];
+
+  $("diceDialog").classList.remove("open");
+  diceRollState = null;
+
+  addLog(
+    L.logs.attackRoll(attacker.name, attackRoll, rawDamage)
+    + `${state.skipDefense ? L.logs.defenseSkipped : L.logs.defenseRoll(`D6 ${defenseRoll} (-${damageReduction})`)}`
+  );
+
+  hit(target, Math.max(0, rawDamage - damageReduction) + state.attackBonus, attacker, "attack");
+
+  // Haste grants exactly one additional ordinary attack in the same activation.
+  if (attacker.haste) {
+    attacker.haste = false;
+    attacker.usedA = false;
+    addLog(L.logs.additionalHaste(attacker.name));
+  }
+
+  render();
+}
+
+
+// -----------------------------------------------------------------------------
+// Opening roll: both teams roll before the first activation. A tie means both
+// teams reroll. The winning team determines the first side in the turn sequence.
+// -----------------------------------------------------------------------------
+
+
+function setOpeningDiceResult(html) {
+  $("openingDiceResult").innerHTML = html;
+}
+
+function openOpeningDiceDialog() {
+  if (!openingRollState) {
+    openingRollState = {
+      hordeRoll: null,
+      allianceRoll: null,
+      hordeAnimating: false,
+      allianceAnimating: false
+    };
+  }
+  $("openingDiceDialog").classList.add("open");
+  renderOpeningDiceDialog();
+}
+
+function renderOpeningDiceDialog() {
+  if (!openingRollState) return;
+
+  const state = openingRollState;
+  const hordeUnit = U[GAME_DATA.teams.horde.units[0].id];
+  const allianceUnit = U[GAME_DATA.teams.alliance.units[0].id];
+
+  $("openingDiceDialogTitle").textContent = L.ui.openingTitle;
+  $("openingDiceIntro").textContent = L.ui.openingIntro;
+  $("openingAttackDicePanel").classList.toggle("horde-facing", true);
+  $("openingDefenseDicePanel").classList.toggle("horde-facing", false);
+
+  $("openingAttackDicePlayer").textContent = L.ui.openingHorde;
+  $("openingDefenseDicePlayer").textContent = L.ui.openingAlliance;
+  setImagePortrait("openingAttackDiceIcon", "horde.png");
+  setImagePortrait("openingDefenseDiceIcon", "alliance.png");
+  setOpeningDiceResult(`<span class="result-note">${L.ui.diceResultPlaceholder}</span>`);
+
+
+  $("openingAttackDie").textContent = state.hordeAnimating ? $("openingAttackDie").textContent : (state.hordeRoll ?? "?");
+  $("openingDefenseDie").textContent = state.allianceAnimating ? $("openingDefenseDie").textContent : (state.allianceRoll ?? "?");
+  $("openingAttackDie").classList.toggle("rolling", state.hordeAnimating);
+  $("openingDefenseDie").classList.toggle("rolling", state.allianceAnimating);
+  $("openingAttackDie").classList.remove("skipped");
+  $("openingDefenseDie").classList.remove("skipped");
+
+  $("openingAttackRollButton").disabled = state.hordeRoll !== null || state.hordeAnimating;
+  $("openingDefenseRollButton").disabled = state.allianceRoll !== null || state.allianceAnimating;
+  $("openingAttackRollButton").textContent = state.hordeAnimating
+    ? L.ui.rolling
+    : state.hordeRoll !== null
+      ? L.ui.result(state.hordeRoll)
+      : L.ui.rollHorde;
+  $("openingDefenseRollButton").textContent = state.allianceAnimating
+    ? L.ui.rolling
+    : state.allianceRoll !== null
+      ? L.ui.result(state.allianceRoll)
+      : L.ui.rollAlliance;
+
+  const bothComplete = state.hordeRoll !== null && state.allianceRoll !== null;
+  const tied = bothComplete && state.hordeRoll === state.allianceRoll;
+  $("openingDiceResolveButton").disabled = !bothComplete;
+  $("openingDiceResolveButton").textContent = tied
+    ? L.ui.rerollOpening
+    : bothComplete
+      ? (state.hordeRoll > state.allianceRoll ? L.ui.startWithHorde : L.ui.startWithAlliance)
+      : L.ui.applyResult;
+
+  if (tied) {
+    $("openingDiceStatus").textContent = L.ui.openingTie;
+    setOpeningDiceResult(`<span class="result-total">${state.hordeRoll} : ${state.allianceRoll}</span>`);
+  } else if (bothComplete) {
+    const winningTeam = state.hordeRoll > state.allianceRoll ? L.teams.horde : L.teams.alliance;
+    $("openingDiceStatus").textContent = L.ui.openingWinner(winningTeam);
+    setOpeningDiceResult(`<span class="result-total">${state.hordeRoll} : ${state.allianceRoll}</span>`);
+  } else if (state.hordeRoll === null) {
+    $("openingDiceStatus").textContent = L.ui.openingWaitingHorde;
+    //setOpeningDiceResult("");
+  } else {
+    $("openingDiceStatus").textContent = L.ui.openingWaitingAlliance;
+    setOpeningDiceResult(`<span class="result-total">${state.hordeRoll} : ?</span>`);
+  }
+
+  saveGame();
+}
+
+function animateOpeningDie(teamId) {
+  if (!openingRollState) return;
+
+  const isHorde = teamId === "horde";
+  const rollKey = isHorde ? "hordeRoll" : "allianceRoll";
+  const animatingKey = isHorde ? "hordeAnimating" : "allianceAnimating";
+  const die = $(isHorde ? "attackDie" : "defenseDie");
+
+  if (openingRollState[rollKey] !== null || openingRollState[animatingKey]) return;
+
+  openingRollState[animatingKey] = true;
+  renderOpeningDiceDialog();
+
+  const interval = setInterval(() => {
+    if (!openingRollState) {
+      clearInterval(interval);
+      return;
+    }
+    die.textContent = roll();
+  }, 75);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    if (!openingRollState) return;
+    openingRollState[rollKey] = roll();
+    openingRollState[animatingKey] = false;
+    addLog(L.logs.diceRoll(teamId === "horde" ? L.teams.horde : L.teams.alliance, "D6", openingRollState[rollKey]));
+    renderOpeningDiceDialog();
+  }, 900);
+}
+
+function resolveOpeningRoll() {
+  if (!openingRollState) return;
+  const { hordeRoll, allianceRoll } = openingRollState;
+  if (hordeRoll === null || allianceRoll === null) return;
+
+  if (hordeRoll === allianceRoll) {
+    openingRollState.hordeRoll = null;
+    openingRollState.allianceRoll = null;
+    renderOpeningDiceDialog();
+    return;
+  }
+
+  firstTeam = hordeRoll > allianceRoll ? "horde" : "alliance";
+  matchStarted = true;
+  openingRollState = null;
+  $("openingDiceDialog").classList.remove("open");
+
+  addLog(L.logs.firstTurn(L.teams[firstTeam]));
+  startTurn();
+  saveGame();
+}
+
+// -----------------------------------------------------------------------------
+// 6. Individual ability implementations
+// Each function below implements one named ability. Shared mechanics such as
+// target selection and damage resolution are provided by the helpers above.
+// -----------------------------------------------------------------------------
+
+// Grunt / Footman: Shield Wall sets a fixed pool; it never adds to an old pool.
+function abilityShieldWall({ caster, finish }) {
+  caster.shield = 2;
+  addLog(L.logs.shieldWall(caster.name));
+  finish();
+}
+
+// Grunt: Shield Bash makes the target's next ordinary attack ignore defense.
+function abilityShieldBash({ enemies, selectTarget, finish }) {
+  selectTarget(
+    L.prompts.shieldBash,
+    enemies,
+    target => {
+      if (!evade(target, L.abilities.shieldBash.name)) {
+        target.bash = true;
+        addLog(L.logs.shieldBash(target.name));
+      }
+      finish();
+    }
+  );
+}
+
+// Grunt: Execute defeats an enemy that has 3 HP or less.
+function abilityExecute({ caster, enemies, selectTarget, finish }) {
+  selectTarget(
+    L.prompts.execute,
+    enemies.filter(target => target.hp <= 3),
+    target => {
+      if (!evade(target, L.abilities.execute.name)) {
+        addLog(L.logs.execute(caster.name, target.name));
+        kill(caster.team, target);
+      }
+      finish();
+    }
+  );
+}
+
+// Troll: Regeneration restores up to 2 HP to the caster.
+function abilityRegeneration({ caster, finish }) {
+  const restored = restoreHealth(caster, 2, L.abilities.regeneration.name);
+  addLog(L.logs.regeneration(caster.name, restored));
+  finish();
+}
+
+// Troll: Mortal Throw deals 1 damage and weakens the target's next healing.
+function abilityMortalThrow({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.enemy, enemies, target => {
+    if (!evade(target, L.abilities.mortalThrow.name)) {
+      hit(target, 1, caster);
+      target.healPenalty = 1;
+      addLog(L.logs.mortalPenalty(target.name));
+    }
+    finish();
+  });
+}
+
+// Troll / Archer: Dodge avoids the next harmful effect.
+function abilityDodge({ caster, finish }) {
+  caster.dodge = true;
+  addLog(L.logs.dodgeReady(caster.name));
+  finish();
+}
+
+// Ogre Mage: Bloodlust gives an ally +1 damage on their next ordinary attack.
+function abilityBloodlust({ allies, selectTarget, finish }) {
+  selectTarget(L.prompts.ally, allies, target => {
+    target.bonus += 1;
+    addLog(L.logs.bloodlust(target.name));
+    finish();
+  });
+}
+
+// Ogre Mage: Runes retaliate once against the next enemy who damages the ally.
+function abilityRunes({ allies, selectTarget, finish }) {
+  selectTarget(L.prompts.ally, allies, target => {
+    target.runes = true;
+    addLog(L.logs.runesReady(target.name));
+    finish();
+  });
+}
+
+// Ogre Mage: Haste grants an ally one additional ordinary attack next activation.
+function abilityHaste({ allies, selectTarget, finish }) {
+  selectTarget(L.prompts.ally, allies, target => {
+    target.haste = true;
+    addLog(L.logs.hasteReady(target.name));
+    finish();
+  });
+}
+
+// Death Knight: Unholy Armor gives a selected living ally 2 armor until that ally's next activation.
+function abilityUnholyArmor({ allies, selectTarget, finish }) {
+  selectTarget(L.prompts.ally, allies, target => {
+    target.armor += 2;
+    addLog(L.logs.armorReady(target.name));
+    finish();
+  });
+}
+
+// Death Knight: Life Drain transfers up to 2 HP from an enemy to the caster.
+function abilityLifeDrain({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.enemy, enemies, target => {
+    if (!evade(target, L.abilities.lifeDrain.name)) {
+      const amount = transferHealth(target, caster, 2, L.abilities.lifeDrain.name);
+      addLog(L.logs.lifeDrain(caster.name, target.name, amount));
+    }
+    finish();
+  });
+}
+
+// Death Knight: Dark Pact transfers up to 3 HP between two different allies.
+function abilityDarkPact({ caster, allies, selectTarget, finish }) {
+  // The Death Knight may donate HP to another ally, including itself only as
+  // a recipient when a different ally is selected as donor.
+  const donors = allies;
+
+  selectTarget(L.prompts.donor, donors, donor => {
+    const recipients = allies.filter(unit => unit.id !== donor.id);
+
+    selectTarget(L.prompts.recipient, recipients, recipient => {
+      const amount = transferHealth(donor, recipient, 3, L.abilities.darkPact.name);
+      addLog(L.logs.darkPact(amount, donor.name, recipient.name));
+      finish();
+    });
+  });
+}
+
+// Footman: Intercept redirects the next ordinary attack against the selected ally.
+function abilityIntercept({ allies, selectTarget, finish }) {
+  selectTarget(L.prompts.intercept, allies, target => {
+    target.intercept = true;
+    addLog(L.logs.interceptReady(target.name));
+    finish();
+  });
+}
+
+// Footman: Retaliation deals 1 damage to an enemy who damages the caster.
+function abilityRetaliation({ caster, finish }) {
+  caster.retaliation = true;
+  addLog(L.logs.retaliationReady(caster.name));
+  finish();
+}
+
+// Archer: Aimed Shot deals 2 damage to one enemy.
+function abilityAimedShot({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.enemy, enemies, target => {
+    hit(target, 2, caster);
+    finish();
+  });
+}
+
+// Archer: Silencing Shot prevents the target from using an ability next activation.
+function abilitySilencingShot({ enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.silence, enemies, target => {
+    if (!evade(target, L.abilities.silencingShot.name)) {
+      target.silenced = true;
+      addLog(L.logs.silenced(target.name));
+    }
+    finish();
+  });
+}
+
+// Paladin: Exorcism deals 2 damage to one enemy.
+function abilityExorcism({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.enemy, enemies, target => {
+    hit(target, 2, caster);
+    finish();
+  });
+}
+
+// Paladin: Heal restores up to 2 HP, reduced by any healing penalty.
+function abilityHeal({ caster, allies, selectTarget, finish }) {
+  selectTarget(L.prompts.ally, allies, target => {
+    const healing = restoreHealth(target, 2, L.abilities.heal.name);
+    addLog(L.logs.healing(caster.name, healing, target.name));
+    finish();
+  });
+}
+
+// Paladin: Holy Shock deals 1 damage and restores 1 HP to the Paladin.
+function abilityHolyShock({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.enemy, enemies, target => {
+    hit(target, 1, caster);
+    const restored = restoreHealth(caster, 1, L.abilities.holyShock.name);
+    addLog(L.logs.holyShockHeal(caster.name, restored));
+    finish();
+  });
+}
+
+// Mage: Invisibility prevents ordinary attacks from hitting the caster until next activation.
+function abilityInvisibility({ caster, finish }) {
+  caster.invisible = true;
+  addLog(L.logs.invisibility(caster.name));
+  finish();
+}
+
+// Mage: Lightning Strike deals 2 damage to one target and 1 to another.
+function abilityLightningStrike({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.primary, enemies, primaryTarget => {
+    hit(primaryTarget, 2, caster);
+
+    const remainingEnemies = roster(enemy(caster.team)).filter(
+      target => alive(target) && target.id !== primaryTarget.id
+    );
+
+    if (remainingEnemies.length === 0) {
+      finish();
+      return;
+    }
+
+    selectTarget(
+      L.prompts.lightningSecondary,
+      remainingEnemies,
+      secondaryTarget => {
+        hit(secondaryTarget, 1, caster);
+        finish();
+      }
+    );
+  });
+}
+
+// Mage: Blizzard deals 1 damage to up to 3 different enemies (1 primary + 2 more).
+function abilityBlizzard({ caster, enemies, selectTarget, finish }) {
+  selectTarget(L.prompts.primary, enemies, primaryTarget => {
+    hit(primaryTarget, 1, caster);
+
+    let remainingEnemies = roster(enemy(caster.team)).filter(
+      target => alive(target) && target.id !== primaryTarget.id
+    );
+    const maxAdditionalTargets = Math.min(2, remainingEnemies.length);
+    let selectedAdditionalTargets = 0;
+
+    function selectNextTarget() {
+      if (
+        selectedAdditionalTargets >= maxAdditionalTargets
+        || remainingEnemies.length === 0
+      ) {
+        finish();
+        return;
+      }
+
+      selectTarget(
+        L.prompts.blizzardSecondary(selectedAdditionalTargets + 1, maxAdditionalTargets),
+        remainingEnemies,
+        target => {
+          hit(target, 1, caster);
+          remainingEnemies = remainingEnemies.filter(unit => unit.id !== target.id);
+          selectedAdditionalTargets++;
+          selectNextTarget();
+        },
+        () => finish()
+      );
+    }
+
+    selectNextTarget();
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 7. Ability registry and common ability execution context
+// The registry connects each data ID to its own implementation function.
+// -----------------------------------------------------------------------------
+
+const ABILITY_HANDLERS = Object.freeze({
+  shieldWall: abilityShieldWall,
+  shieldBash: abilityShieldBash,
+  execute: abilityExecute,
+  regeneration: abilityRegeneration,
+  mortalThrow: abilityMortalThrow,
+  dodge: abilityDodge,
+  bloodlust: abilityBloodlust,
+  runes: abilityRunes,
+  haste: abilityHaste,
+  unholyArmor: abilityUnholyArmor,
+  lifeDrain: abilityLifeDrain,
+  darkPact: abilityDarkPact,
+  intercept: abilityIntercept,
+  retaliation: abilityRetaliation,
+  aimedShot: abilityAimedShot,
+  silencingShot: abilitySilencingShot,
+  exorcism: abilityExorcism,
+  heal: abilityHeal,
+  holyShock: abilityHolyShock,
+  invisibility: abilityInvisibility,
+  lightningStrike: abilityLightningStrike,
+  blizzard: abilityBlizzard
+});
+
+function ability(id) {
+  if (!matchStarted || openingRollState || over) return;
+
+  if (mode === "target" && pending && pending.abilityId) {
+    if (pending.abilityId === id) {
+      mode = "";
+      pending = null;
+      render();
+      return;
+    }
+
+    mode = "";
+    pending = null;
+  } else if (mode === "target") {
+    return;
+  }
+
+  let caster = active();
+  if (!caster) return;
+
+  const definition = caster.abilities.find(item => item.id === id);
+  if (!definition || (caster.silenced && alive(caster))) return;
+  if (activationLocked && caster.usedB) return;
+
+  const handler = ABILITY_HANDLERS[id];
+
+  if (!handler) {
+    addLog(L.logs.abilityMissing(definition.name));
+    return;
+  }
+
+  caster = lockSelectedUnit();
+  if (!caster || !alive(caster) || caster.silenced || caster.usedB) return;
+
+  const allies = roster(caster.team).filter(alive);
+  const enemies = roster(enemy(caster.team)).filter(alive);
+
+  const finish = () => {
+    caster.usedB = true;
+    render();
+  };
+
+  const selectTarget = (prompt, targets, onSelect, onSkip = null) => {
+    if (!targets.length) {
+      addLog(L.logs.noTargets);
+      finish();
+      return;
+    }
+
+    pick(prompt, targets.map(unit => unit.id), onSelect, onSkip, id);
+  };
+
+  handler({
+    caster,
+    definition,
+    allies,
+    enemies,
+    finish,
+    selectTarget
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 8. Board and action-panel rendering
+// -----------------------------------------------------------------------------
+
+function getHPBarClass(value) {
+  if(value > 0.7)
+  {
+    return 'high';
+  }
+  else if(value > 0.3)
+  {
+    return 'normal';
+  }
+  else
+  {
+    return 'low';
+  }
+}
+
+function renderStatusEffects(unit, unavailable) {
+  const dodgeIcon = unit.id === "archer" ? "dodge-archer.png" : "dodge-troll.png";
+  const shieldIcon = unit.id === "footman" ? "shield-wall-footman.png" : "shield-wall-grunt.png";
+  const effects = [
+    [unit.shield > 0, shieldIcon, L.status.shield(unit.shield)],
+    [unit.armor > 0, "unholy-armor.png", L.status.armor(unit.armor)],
+    [unit.dodge, dodgeIcon, L.status.dodge],
+    [unit.invisible, "invisibility.png", L.status.invisible],
+    [unit.silenced, "silencing-shot.png", L.status.silenced],
+    [unit.haste, "haste.png", L.status.haste],
+    [unit.bonus > 0, "bloodlust.png", L.status.bonus(unit.bonus)],
+    [unit.runes, "runes.png", L.status.runes],
+    [unit.intercept, "intercept.png", L.status.intercept],
+    [unit.retaliation, "retaliation.png", L.status.retaliation],
+    [unit.bash, "shield-bash.png", L.status.bash],
+    [unit.healPenalty > 0, "mortal-throw.png", L.status.healBlocked],
+    [unavailable, null, L.ui.unitUsedThisRound]
+  ];
+
+  return effects
+    .filter(effect => effect[0])
+    .map(effect => {
+      const icon = effect[1]
+        ? `<img class="status-icon" src="${path("abilities", effect[1])}" alt="" onerror="this.style.display='none'">`
+        : `<span class="status-icon">✓</span>`;
+      return `<span class="status-effect" title="${escapeHtml(effect[2])}">${icon}<span>${escapeHtml(effect[2])}</span></span>`;
+    })
+    .join("");
+}
+
+function renderBoard() {
+  const currentTeam = team();
+  const lockedUnit = activationLocked ? active() : null;
+
+  for (const teamId of order) {
+    const board = $(teamId);
+
+    const markup = roster(teamId).map(unit => {
+      const unavailable = activatedThisRound[teamId].includes(unit.id);
+      return `
+      <div class="unit ${alive(unit) ? "" : "dead"} ${unavailable ? "unavailable" : ""}" data-id="${unit.id}">
+        <img src="${path("characters", unit.icon)}" alt=""
+             onerror="this.style.display='none'">
+        <b>${unit.name}</b>
+        <span class="small">${GAME_DATA.teams[unit.team].name}</span>
+        <div class="bar"><span class="unit-hp-${getHPBarClass(unit.hp / unit.maxHp)}" style="width:${100 * unit.hp / unit.maxHp}%"></span></div>
+        <span class="small">${unit.hp}/${unit.maxHp} ${L.ui.hp} ${alive(unit) ? "" : L.ui.deadUnit}</span>
+        <div class="tags">${renderStatusEffects(unit, unavailable)}</div>
+      </div>
+    `;
+    }).join("");
+
+    // Rebuild cards only when their data changes; selection only toggles classes.
+    if (board.dataset.renderedMarkup !== markup) {
+      board.innerHTML = markup;
+      board.dataset.renderedMarkup = markup;
+
+      board.querySelectorAll(".unit").forEach(element => {
+        element.onclick = () => clickUnit(element.dataset.id);
+      });
+    }
+
+    board.querySelectorAll(".unit").forEach(element => {
+      const id = element.dataset.id;
+      const unavailable = activatedThisRound[teamId].includes(id);
+      element.classList.toggle("selected", selected === id);
+      element.classList.toggle("active", lockedUnit?.id === id && !over);
+      element.classList.toggle("unavailable", teamId === currentTeam && unavailable);
+    });
+  }
+}
+
+function render() {
+  if (!matchStarted) return;
+  const unit = active();
+  if (!unit) return;
+
+  document.body.classList.toggle("horde-active", team() === "horde");
+  document.body.classList.toggle("alliance-active", team() === "alliance");
+
+  $("turn").textContent = over
+    ? L.ui.gameOver
+    : L.ui.turnLabel(GAME_DATA.teams[team()].name);
+  $("round").textContent = L.ui.roundLabel(round, unit.name);
+  $("hs").textContent = score.horde;
+  $("as").textContent = score.alliance;
+
+  renderBoard();
+
+  const selectedUnit = U[selected];
+  $("selected").innerHTML = selectedUnit
+    ? `<b>${selectedUnit.name}</b><div class="muted">${L.ui.unitHealth(GAME_DATA.teams[selectedUnit.team].name, selectedUnit.hp, selectedUnit.maxHp)}</div>`
+    : L.ui.chooseUnit;
+
+  const attackUsed = activationLocked && unit.usedA;
+  const abilityUsed = activationLocked && unit.usedB;
+  const actionUnitAlive = activationLocked ? alive(unit) : true;
+
+  $("abilities").innerHTML = unit.abilities.map(definition => `
+    <button class="ability ${mode === "target" && pending?.abilityId === definition.id ? "chosen" : ""}" data-ab="${definition.id}"
+      ${over || abilityUsed || (unit.silenced && alive(unit)) || !actionUnitAlive ? "disabled" : ""}>
+      <img src="${path("abilities", definition.icon)}"
+           onerror="this.style.visibility='hidden'">
+      <span><b>${definition.name}</b><small>${definition.desc}</small></span>
+    </button>
+  `).join("");
+
+  document.querySelectorAll("[data-ab]").forEach(button => {
+    button.onclick = () => ability(button.dataset.ab);
+  });
+
+  $("attack").disabled = over || attackUsed || !actionUnitAlive;
+  $("end").disabled = over || !!diceRollState || mode === "target";
+
+  if (mode === "target") {
+    $("hint").innerHTML = `${L.ui.chooseHighlightedTarget}${
+      pending && pending.allowSkip ? ` <button id="skipTarget">${L.ui.skipTarget}</button>` : ""
+    }`;
+
+    const skipButton = $("skipTarget");
+    if (skipButton) {
+      skipButton.onclick = () => {
+        const onSkip = pending && pending.onSkip;
+        mode = "";
+        pending = null;
+
+        if (onSkip) onSkip();
+        else render();
+      };
+    }
+  } else {
+    $("hint").textContent = activationLocked
+      ? L.ui.unitLockedHint(unit.name)
+      : L.ui.chooseUnitActivation;
+  }
+
+  saveGame();
+}
+
+// -----------------------------------------------------------------------------
+// 9. Modal dialogs, UI event handlers, and initial game launch
+// -----------------------------------------------------------------------------
+
+function modal(title, body, buttons) {
+  $("mt").textContent = title;
+  $("mb").textContent = body;
+  $("mbuttons").innerHTML = buttons
+    .map((button, index) => `<button data-m="${index}">${button.label}</button>`)
+    .join("");
+
+  $("modal").style.display = "flex";
+
+  buttons.forEach((button, index) => {
+    $("mbuttons").children[index].onclick = () => {
+      $("modal").style.display = "none";
+      button.fn();
+    };
+  });
+}
+
+function applyLanguage() {
+  document.title = L.documentTitle;
+  const labels = {
+    tableModeLabel: L.ui.tabletMode,
+    hordeScoreLabel: L.ui.hordeScore,
+    allianceScoreLabel: L.ui.allianceScore,
+    hordeHeading: L.ui.hordeHeading,
+    allianceHeading: L.ui.allianceHeading,
+    gameInstructions: L.ui.instructions,
+    selectedUnitLabel: L.ui.selectedUnit,
+    actionsLabel: L.ui.actions,
+    attack: L.ui.normalAttack,
+    end: L.ui.endTurn,
+    combatLogLabel: L.ui.combatLog,
+    logDialogButton: L.ui.openLog,
+    new: L.ui.newGame,
+    rules: L.ui.rules,
+    diceDialogTitle: L.ui.diceAttackTitle,
+    diceIntro: L.ui.diceIntro,
+    attackRollButton: L.ui.rollAttack,
+    defenseRollButton: L.ui.rollDefense,
+    diceResolveButton: L.ui.applyResult,
+	cancelAttack: L.ui.cancelAttack,
+    logDialogTitle: L.ui.logDialogTitle,
+    closeLogDialog: L.ui.close
+  };
+
+  for (const [id, value] of Object.entries(labels)) {
+    if ($(id)) $(id).textContent = value;
+  }
+
+  $("attackDicePanel").setAttribute("aria-label", L.ui.attackLabel);
+  $("defenseDicePanel").setAttribute("aria-label", L.ui.defenseLabel);
+}
+
+// Tabletop layout toggle and combat-log dialog.
+$("tableMode").onchange = event => {
+  document.body.classList.toggle("table-mode", event.target.checked);
+  if (openingRollState) renderOpeningDiceDialog();
+  else if (diceRollState) renderDiceDialog();
+  saveGame();
+};
+
+$("logDialogButton").onclick = () => {
+  $("logDialogContent").innerHTML = $("log").innerHTML;
+  $("logDialog").classList.add("open");
+};
+
+$("closeLogDialog").onclick = () => $("logDialog").classList.remove("open");
+
+$("logDialog").onclick = event => {
+  if (event.target === $("logDialog")) {
+    $("logDialog").classList.remove("open");
+  }
+};
+
+// Dice buttons serve the opening roll before a match and attack/defence rolls
+// during play. The final confirmation button follows the same mode switch.
+$("attackRollButton").onclick = () => animatePlayerDie("attack");
+$("openingAttackRollButton").onclick = () => animateOpeningDie("horde");
+$("defenseRollButton").onclick = () => animatePlayerDie("defense");
+$("openingDefenseRollButton").onclick = () => animateOpeningDie("alliance");
+$("diceResolveButton").onclick = () => resolveDiceAttack();
+$("openingDiceResolveButton").onclick = () => resolveOpeningRoll();
+
+$("cancelDiceDialogButton").onclick = () => {
+  if (!diceRollState) return;
+  const attacker = U[diceRollState.attackerId];
+  if (attacker) attacker.usedA = false;
+  diceRollState = null;
+  activationLocked = false;
+  $("diceDialog").classList.remove("open");
+  mode = "";
+  pending = null;
+  render();
+};
+
+$("diceDialog").onclick = event => {
+  if (event.target === $("diceDialog")) $("closeDiceDialog").click();
+};
+
+// Main gameplay controls.
+$("attack").onclick = attack;
+$("end").onclick = next;
+
+$("new").onclick = () => modal(
+  L.modal.newGameTitle,
+  L.modal.newGameBody,
+  [
+    { label: L.modal.cancel, fn: () => {} },
+    { label: L.modal.start, fn: reset }
+  ]
+);
+
+$("rules").onclick = () => modal(
+  L.modal.rulesTitle,
+  L.modal.rulesBody,
+  [{ label: L.ui.close, fn: () => {} }]
+);
+
+// Apply the language dictionary, then restore or initialize the match.
+applyLanguage();
+
+// Restore the last match on page load; create a new match on first launch.
+if (!restoreGame()) {
+  reset();
+}
+</script></body></html>
